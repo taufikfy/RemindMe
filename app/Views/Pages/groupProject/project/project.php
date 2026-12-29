@@ -1,84 +1,163 @@
-<div class="container">
-    <h3 class="my-4 col-6 col-sm-5 col-md-3 text-primary fw-bold position-relative text-decoration-underline">Group Project<span style="background-color: #71A430;"></span></h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Status</th>
-                <th>Project</th>
-                <th>Deadline</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($projects as $project): ?>
-                <tr>
-                    <td><p class="bg-primary col-8 p-1 rounded text-white text-center fw-bold"><?= $project['status']; ?></p></td>
-                    <td><?= $project['project']; ?></td>
-                    <td><?= $project['deadline']; ?></td>
-                    <td>
-                        <form action="#" class="editProjectForm" method="get" style="display:inline;">
-                            <input type="hidden" name="id_project" value="<?= $project['id_project'] ?>">
-                            <a href="#" id="inputProjectLink">
-                                <button type="submit" class="editProjectBtn" style="border: none; background: none;">
-                                    <img src="<?= base_url("assets/images/pencil.svg") ?>" alt="">
-                                </button>
-                            </a>
-                        </form>
-                        <form action="<?= base_url("StudentPlanning/delete_project") ?>" method="post" style="display:inline;">
-                            <input type="hidden" name="id_project" value="<?= $project['id_project'] ?>">
-                            <button type="submit" onclick="return confirm('Apakah Anda yakin ingin menghapus project ini?')" style="border: none; background: none;">
-                                <img src="<?= base_url("assets/images/sampah.svg") ?>" alt="">
-                            </button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    <a href="#" id="inputProjectLink">
-        <h3 class="my-4 text-third fw-bold position-relative fst-italic">+ New<span style="background-color: #005073;" class="underline"></span></h3>
-    </a>
+<div class="rm-page-header">
+    <div>
+        <div class="mb-2">
+            <button type="button" class="btn-rm-outline py-1 px-2" style="font-size: 0.8rem;" data-nav="groupLink">
+                <i class="bi bi-arrow-left"></i> Kembali ke Group Project
+            </button>
+        </div>
+        <h2 class="rm-page-heading"><i class="bi bi-kanban text-primary"></i> Daftar Project</h2>
+        <p class="rm-page-subtitle">Pantau status pengerjaan dan tenggat waktu setiap proyek kelompok.</p>
+    </div>
+    <button type="button" class="btn-rm-primary" id="createProjectBtn">
+        <i class="bi bi-plus-lg"></i> Tambah Project
+    </button>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Handle create project
-        document.getElementById('inputProjectLink').addEventListener('click', function (e) {
-            e.preventDefault();
-            resetForm();
-            document.getElementById('projectForm').action = '/StudentPlanning/input_project';
-            document.getElementById('formTitleProject').innerText = 'Project';
-            document.getElementById('submitButtonProject').innerText = 'Add';
-            document.querySelector('.inputProjectLink-content').classList.remove('hidden');
-        });
+<?php if (!empty($projects)): ?>
+    <div class="rm-filter-bar">
+        <div class="rm-filter-pills" id="projectStatusFilters">
+            <button type="button" class="rm-filter-pill active" data-status="all">Semua</button>
+            <button type="button" class="rm-filter-pill" data-status="not_started">Not Started</button>
+            <button type="button" class="rm-filter-pill" data-status="in_progress">In Progress</button>
+            <button type="button" class="rm-filter-pill" data-status="done">Done</button>
+        </div>
+        <div class="rm-search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="search" id="projectSearchInput" class="form-control rm-input" placeholder="Cari nama project...">
+        </div>
+    </div>
 
-        // Handle edit project
-        document.querySelectorAll('.editProjectBtn').forEach(button => {
-            button.addEventListener('click', function (e) {
-                e.preventDefault();
-                const form = this.closest('form');
-                const id = form.querySelector('input[name="id_project"]').value;
-                console.log(id);
-                fetch(`/StudentPlanning/get_project/${id}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        document.getElementById('id_project').value = data.id_project;
-                        document.getElementById('projectProject').value = data.project;
-                        document.getElementById('statusProject').value = data.statusProject;
-                        document.getElementById('deadlineProject').value = data.deadline;
-                        document.getElementById('projectForm').action = '/StudentPlanning/update_project';
-                        document.getElementById('formTitleProject').innerText = 'Edit Project';
-                        document.getElementById('submitButtonProject').innerText = 'Update';
-                        document.querySelector('.inputProjectLink-content').classList.remove('hidden');
-                    });
+    <div class="rm-table-card">
+        <div class="table-responsive">
+            <table class="rm-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Nama Project</th>
+                        <th>Deadline</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($projects as $project): ?>
+                        <?php
+                            $st = $project['status'] ?? 'not_started';
+                            $badgeClass = 'rm-badge-gray';
+                            $badgeLabel = 'Not Started';
+                            $badgeIcon = 'bi-circle';
+                            if ($st === 'in_progress') {
+                                $badgeClass = 'rm-badge-amber';
+                                $badgeLabel = 'In Progress';
+                                $badgeIcon = 'bi-hourglass-split';
+                            } elseif ($st === 'done') {
+                                $badgeClass = 'rm-badge-green';
+                                $badgeLabel = 'Done';
+                                $badgeIcon = 'bi-check-circle-fill';
+                            } else {
+                                $badgeLabel = ucwords(str_replace('_', ' ', $st));
+                            }
+                        ?>
+                        <tr class="project-filter-row" data-status="<?= esc($st) ?>" data-search="<?= esc(strtolower($project['project'] ?? '')) ?>">
+                            <td>
+                                <span class="rm-badge <?= $badgeClass ?>">
+                                    <i class="bi <?= $badgeIcon ?>"></i> <?= esc($badgeLabel) ?>
+                                </span>
+                            </td>
+                            <td class="fw-semibold"><?= esc($project['project']) ?></td>
+                            <td>
+                                <span class="rm-badge rm-badge-teal">
+                                    <i class="bi bi-calendar-event"></i> <?= esc($project['deadline']) ?>
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-2">
+                                    <button type="button" class="btn-rm-icon editProjectBtn" data-id="<?= esc($project['id_project']) ?>" title="Edit project" aria-label="Edit project">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form action="<?= base_url('StudentPlanning/delete_project') ?>" method="post" class="d-inline" data-nav-after-submit="projectLink" data-confirm="Apakah Anda yakin ingin menghapus project ini?">
+                                        <input type="hidden" name="id_project" value="<?= esc($project['id_project']) ?>">
+                                        <button type="submit" class="btn-rm-icon danger" title="Hapus project" aria-label="Hapus project">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+<?php else: ?>
+    <div class="rm-empty-state">
+        <div class="rm-empty-icon" style="background: var(--rm-info-soft); color: var(--rm-info);"><i class="bi bi-kanban"></i></div>
+        <div class="rm-empty-title">Belum ada Group Project</div>
+        <p class="rm-empty-text">Tambahkan proyek kelompok pertama Anda untuk mulai melacak status dan deadline.</p>
+        <button type="button" class="btn-rm-primary" id="createProjectEmptyBtn">
+            <i class="bi bi-plus-lg"></i> Tambah Project
+        </button>
+    </div>
+<?php endif; ?>
+
+<script>
+    (function () {
+        let activeStatus = 'all';
+
+        function applyProjectFilter() {
+            const q = (document.getElementById('projectSearchInput')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('.project-filter-row').forEach(row => {
+                const matchStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
+                const matchQ = q === '' || (row.dataset.search || '').includes(q);
+                row.classList.toggle('d-none', !(matchStatus && matchQ));
+            });
+        }
+
+        function resetProjectForm() {
+            document.getElementById('id_project').value = '';
+            document.getElementById('projectProject').value = '';
+            document.getElementById('statusProject').value = 'not_started';
+            document.getElementById('deadlineProject').value = '';
+        }
+
+        function openCreateProject() {
+            resetProjectForm();
+            document.getElementById('projectForm').action = '/StudentPlanning/input_project';
+            document.getElementById('formTitleProject').innerText = 'Tambah Project';
+            document.getElementById('submitButtonProject').innerText = 'Simpan Project';
+            window.navigateTo('inputProjectLink');
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('createProjectBtn')?.addEventListener('click', openCreateProject);
+            document.getElementById('createProjectEmptyBtn')?.addEventListener('click', openCreateProject);
+
+            document.querySelectorAll('#projectStatusFilters .rm-filter-pill').forEach(pill => {
+                pill.addEventListener('click', function () {
+                    document.querySelectorAll('#projectStatusFilters .rm-filter-pill').forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+                    activeStatus = this.dataset.status || 'all';
+                    applyProjectFilter();
+                });
+            });
+            document.getElementById('projectSearchInput')?.addEventListener('input', applyProjectFilter);
+
+            document.querySelectorAll('.editProjectBtn').forEach(button => {
+                button.addEventListener('click', function () {
+                    const id = this.dataset.id;
+                    fetch(`/StudentPlanning/get_project/${id}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById('id_project').value = data.id_project;
+                            document.getElementById('projectProject').value = data.project;
+                            document.getElementById('statusProject').value = data.status || 'not_started';
+                            document.getElementById('deadlineProject').value = data.deadline;
+                            document.getElementById('projectForm').action = '/StudentPlanning/update_project';
+                            document.getElementById('formTitleProject').innerText = 'Edit Project';
+                            document.getElementById('submitButtonProject').innerText = 'Update Project';
+                            window.navigateTo('inputProjectLink');
+                        });
+                });
             });
         });
-    });
-
-    function resetForm() {
-        document.getElementById('id_project').value = '';
-        document.getElementById('projectProject').value = '';
-        document.getElementById('statusProject').value = '';
-        document.getElementById('deadlineProject').value = '';
-    }
+    })();
 </script>

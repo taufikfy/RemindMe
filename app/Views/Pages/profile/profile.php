@@ -1,78 +1,135 @@
-<!-- content Profile -->
-<div class="container d-flex justify-content-between gap-4">
-        <div class="col-4">
-            <div class="rounded bg-second p-4" style="border: 2px solid #71A430;">
-                <div class="d-flex row gap-4 justify-content-center"> 
-                    <img src="<?= base_url('uploads/' . $user['profile_picture']) ?>" style="object-position: center; object-fit: cover;width: 150px; height: 130px; border-radius: 50%;" alt="">
-                    <div class="text-center text-primary"><?= $user['nama'] ?></div>
-                    <!-- Form untuk upload foto -->
-            <form id="profilePictureForm" action="/StudentPlanning/updateProfilePicture" method="post" enctype="multipart/form-data">
-                   <div class="col-12 d-flex justify-content-center">
-                       <label for="foto">
-                       <input type="file" class="hidden" id="foto" name="profile_picture" onchange="document.getElementById('profilePictureForm').submit();">
-                           <button type="button" class="bg-primary rounded p-2 text-white " onclick="document.getElementById('foto').click();">Edit Foto</button>
-                        </label>
-                    </div>
-            </form>
+<?php
+    $pNama     = $user['nama'] ?? '';
+    $pUsername = $user['username'] ?? '';
+    $pPassword = $user['password'] ?? '';
+    $pEmail    = $user['email'] ?? '';
+    $pSemester = $user['semester'] ?? '';
+    $pNim      = $user['nim'] ?? '';
+    $pProdi    = $user['prodi'] ?? '';
+    $pInstansi = $user['instansi'] ?? '';
+    $pPic      = $user['profile_picture'] ?? '';
+    $pHasPic   = !empty($pPic) && is_file(FCPATH . 'uploads/' . $pPic);
+    $pInitial  = strtoupper(mb_substr(trim($pNama ?: 'M'), 0, 1));
+?>
+
+<div class="rm-page-header">
+    <div>
+        <h2 class="rm-page-heading"><i class="bi bi-person-circle text-primary"></i> Profile Mahasiswa</h2>
+        <p class="rm-page-subtitle">Perbarui foto profil, data akademik, dan informasi akun Anda.</p>
+    </div>
+</div>
+
+<?php if (session()->getFlashdata('message')): ?>
+    <div class="alert alert-success d-flex align-items-center gap-2 rounded-4 py-2 px-3 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span><?= esc(session()->getFlashdata('message')) ?></span>
+    </div>
+<?php endif; ?>
+
+<div class="row g-4">
+    <!-- Left Identity & Avatar Card -->
+    <div class="col-12 col-lg-4">
+        <div class="rm-card h-100">
+            <div class="rm-card-body text-center py-4 px-4 d-flex flex-column align-items-center justify-content-center">
+                <div class="mb-3">
+                    <?php if ($pHasPic): ?>
+                        <img src="<?= base_url('uploads/' . esc($pPic)) ?>" class="rm-avatar-lg" alt="Foto Profil">
+                    <?php else: ?>
+                        <div class="rm-avatar-lg"><?= esc($pInitial) ?></div>
+                    <?php endif; ?>
                 </div>
-            </div>
-        </div>
-        <div class="container col-8 rounded">
-        <form action="/StudentPlanning/updateProfile" method="post">
-        <?= csrf_field() ?>
-            <div class="px-3">
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430; border-top-right-radius: 5px; border-top-left-radius: 5px;">
-                    <label for="name" class="col-3 d-flex fw-bold text-primary">Nama:</label>
-                    <div class="col-9">
-                    <input type="text" id="name" name="nama" class="form-control custom-input" value="<?= $user['nama'] ?>">
-                    </div>
+
+                <h4 class="fw-bold mb-1" style="color: var(--rm-text);"><?= esc($pNama ?: 'Mahasiswa') ?></h4>
+                <p class="small mb-3" style="color: var(--rm-text-muted);"><?= esc($pEmail) ?></p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+                    <?php if (!empty($pSemester)): ?>
+                        <span class="rm-badge rm-badge-green"><i class="bi bi-mortarboard"></i> Semester <?= esc($pSemester) ?></span>
+                    <?php endif; ?>
+                    <?php if (!empty($pProdi)): ?>
+                        <span class="rm-badge rm-badge-teal"><i class="bi bi-building"></i> <?= esc($pProdi) ?></span>
+                    <?php endif; ?>
                 </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                    <label for="username" class="col-3 d-flex fw-bold text-primary">Username:</label>
-                    <div class="col-9">
-                    <input type="text" id="username" name="username" class="form-control custom-input" value="<?= $user['username'] ?>">
-                    </div>
-                </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                    <label for="password" class="col-3 d-flex fw-bold text-primary">Password:</label>
-                    <div class="col-9">
-                    <input type="text" id="password" name="password" class="form-control custom-input" value="<?= $user['password'] ?>">
-                    </div>
-                </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                    <label for="email" class="col-3 d-flex fw-bold text-primary">Email:</label>
-                    <div class="col-9">
-                    <input type="text" id="email" name="email" class="form-control custom-input" value="<?= $user['email'] ?>">
-                    </div>
-                </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                    <label for="semester" class="col-3 d-flex fw-bold text-primary">Semester:</label>
-                    <div class="col-9">
-                    <input type="text" id="semester" name="semester" class="form-control custom-input" value="<?= $user['semester'] ?>">
-                    </div>
-                </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                    <label for="nim" class="col-3 d-flex fw-bold text-primary">Nim:</label>
-                    <div class="col-9">
-                    <input type="text" id="nim" name="nim" class="form-control custom-input" value="<?= $user['nim'] ?>">
-                    </div>
-                </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                <label for="prodi" class="col-3 d-flex fw-bold text-primary">Prodi</label>
-                    <div class="col-9">
-                    <input type="text" id="prodi" name="prodi" class="form-control custom-input" value="<?= $user['prodi'] ?>">
-                    </div>
-                </div>
-                <div class="row d-flex align-items-center bg-second p-2" style="border: 2px solid #71A430;">
-                    <label for="instansi" class="col-3 d-flex fw-bold text-primary">Instansi:</label>
-                    <div class="col-9">
-                    <input type="text" id="instansi" name="instansi" class="form-control custom-input" value="<?= $user['instansi'] ?>">
-                    </div>
-                </div>
-                <div class="d-flex justify-content-end p-3">
-                    <button type="submit" class="bg-primary rounded p-2 text-white col-4">Simpan</button>
-                </div>
+
+                <form id="profilePictureForm" action="/StudentPlanning/updateProfilePicture" method="post" enctype="multipart/form-data" data-nav-after-submit="profileLink">
+                    <input type="file" class="hidden" id="foto" name="profile_picture" accept="image/*" onchange="document.getElementById('profilePictureForm').submit();">
+                    <button type="button" class="btn-rm-outline" onclick="document.getElementById('foto').click();">
+                        <i class="bi bi-camera"></i> Ganti Foto Profil
+                    </button>
                 </form>
             </div>
         </div>
     </div>
+
+    <!-- Right Profile Details Form -->
+    <div class="col-12 col-lg-8">
+        <div class="rm-card">
+            <div class="rm-card-body p-4">
+                <h5 class="fw-bold mb-3 pb-2" style="border-bottom: 1px solid var(--rm-border);">Informasi Akun &amp; Akademik</h5>
+                <form action="/StudentPlanning/updateProfile" method="post" data-nav-after-submit="profileLink">
+                    <?= csrf_field() ?>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="name" class="rm-form-label">Nama Lengkap</label>
+                            <input type="text" id="name" name="nama" class="form-control rm-input" value="<?= esc($pNama) ?>" required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="username" class="rm-form-label">Username</label>
+                            <input type="text" id="username" name="username" class="form-control rm-input" value="<?= esc($pUsername) ?>" placeholder="Username Anda">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="email" class="rm-form-label">Email</label>
+                            <input type="email" id="email" name="email" class="form-control rm-input" value="<?= esc($pEmail) ?>" required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="profilePassword" class="rm-form-label">Password Baru (Opsional)</label>
+                            <div class="rm-auth-input-wrap">
+                                <input type="password" id="profilePassword" name="password" class="form-control rm-input" style="padding-left: 0.9rem !important; padding-right: 2.75rem;" value="" placeholder="Kosongkan jika tidak ingin mengubah" autocomplete="new-password">
+                                <button type="button" class="rm-pwd-toggle" id="toggleProfilePassword" aria-label="Tampilkan password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="nim" class="rm-form-label">NIM</label>
+                            <input type="text" id="nim" name="nim" class="form-control rm-input" value="<?= esc($pNim) ?>" placeholder="Nomor Induk Mahasiswa">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="semester" class="rm-form-label">Semester</label>
+                            <input type="text" id="semester" name="semester" class="form-control rm-input" value="<?= esc($pSemester) ?>" placeholder="Contoh: 4">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="prodi" class="rm-form-label">Program Studi</label>
+                            <input type="text" id="prodi" name="prodi" class="form-control rm-input" value="<?= esc($pProdi) ?>" placeholder="Contoh: Teknik Informatika">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="instansi" class="rm-form-label">Instansi / Universitas</label>
+                            <input type="text" id="instansi" name="instansi" class="form-control rm-input" value="<?= esc($pInstansi) ?>" placeholder="Nama kampus Anda">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4 pt-3" style="border-top: 1px solid var(--rm-border);">
+                        <button type="submit" class="btn-rm-primary px-4">
+                            <i class="bi bi-check-lg"></i> Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('toggleProfilePassword')?.addEventListener('click', function () {
+        const input = document.getElementById('profilePassword');
+        const icon = this.querySelector('i');
+        if (!input || !icon) return;
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'bi bi-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'bi bi-eye';
+        }
+    });
+</script>

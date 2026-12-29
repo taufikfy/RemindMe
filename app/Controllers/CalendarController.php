@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Models\KalenderModel;
-use CodeIgniter\Controller;
 
 class CalendarController extends BaseController
 {
@@ -11,17 +10,17 @@ class CalendarController extends BaseController
     {
         $session = session();
         if (!$session->get('logged_in')) {
-            return redirect()->to('/login');
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
         }
 
-        $year = $this->request->getGet('year');
-        $month = $this->request->getGet('month');
+        $year = (int) $this->request->getGet('year');
+        $month = (int) $this->request->getGet('month') + 1;
+        $prefix = sprintf('%04d-%02d-', $year, $month);
 
         $kalenderModel = new KalenderModel();
-        $userId = $session->get('id_user');
+        $userId = (int) $session->get('id_user');
         $notes = $kalenderModel->where('id_user', $userId)
-                               ->where('YEAR(tanggal)', $year)
-                               ->where('MONTH(tanggal)', $month + 1)
+                               ->like('tanggal', $prefix, 'after')
                                ->findAll();
 
         $notesArray = [];
@@ -36,45 +35,48 @@ class CalendarController extends BaseController
     {
         $session = session();
         if (!$session->get('logged_in')) {
-            return redirect()->to('/login');
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
         }
 
-        $data = $this->request->getJSON(true);
-        $date = $data['date'];
-        $note = $data['note'];
-        $userId = $session->get('id_user');
+        $data = $this->request->getJSON(true) ?? [];
+        $date = $data['date'] ?? '';
+        $note = trim((string) ($data['note'] ?? ''));
+        $userId = (int) $session->get('id_user');
+
+        if ($date === '') {
+            return $this->response->setStatusCode(400)->setJSON(['error' => 'Invalid date']);
+        }
 
         $kalenderModel = new KalenderModel();
         $existingNote = $kalenderModel->where('id_user', $userId)->where('tanggal', $date)->first();
 
         if ($existingNote) {
-            $existingNote['catatan'] = $note;
-            $kalenderModel->save($existingNote);
+            $kalenderModel->update($existingNote['id_kalender'], ['catatan' => $note]);
         } else {
             $kalenderModel->save([
                 'id_user' => $userId,
                 'tanggal' => $date,
-                'catatan' => $note
+                'catatan' => $note,
             ]);
         }
 
-        return $this->response->setStatusCode(200);
+        return $this->response->setStatusCode(200)->setJSON(['success' => true]);
     }
 
     public function deleteNote()
     {
         $session = session();
         if (!$session->get('logged_in')) {
-            return redirect()->to('/login');
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
         }
 
-        $data = $this->request->getJSON(true);
-        $date = $data['date'];
-        $userId = $session->get('id_user');
+        $data = $this->request->getJSON(true) ?? [];
+        $date = $data['date'] ?? '';
+        $userId = (int) $session->get('id_user');
 
         $kalenderModel = new KalenderModel();
         $kalenderModel->where('id_user', $userId)->where('tanggal', $date)->delete();
 
-        return $this->response->setStatusCode(200);
+        return $this->response->setStatusCode(200)->setJSON(['success' => true]);
     }
 }

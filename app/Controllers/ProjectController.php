@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Models\ProjectModel;
-use App\Controllers\BaseController;
 
 class ProjectController extends BaseController
 {
@@ -15,23 +14,29 @@ class ProjectController extends BaseController
         }
 
         $projectModel = new ProjectModel();
-        $data = [
-            'project'  => $this->request->getPost('project'),
-            'status'   => $this->request->getPost('status'),
+        $projectModel->save([
+            'project'  => trim((string) $this->request->getPost('project')),
+            'status'   => $this->request->getPost('status') ?: 'not_started',
             'deadline' => $this->request->getPost('deadline'),
-            'id_user'  => $session->get('id_user'),
-        ];
+            'id_user'  => (int) $session->get('id_user'),
+        ]);
 
-        $projectModel->save($data);
-
-        return redirect()->to('/StudentPlanning');
+        return redirect()->to('/StudentPlanning')->with('toast_success', 'Group project berhasil ditambahkan.');
     }
 
     public function get_project($id)
     {
-        
+        $session = session();
+        if (!$session->get('logged_in')) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
+        }
+
         $projectModel = new ProjectModel();
-        $data = $projectModel->find($id);
+        $data = $projectModel->where('id_project', $id)->where('id_user', (int) $session->get('id_user'))->first();
+        if (!$data) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Not found']);
+        }
+
         return $this->response->setJSON($data);
     }
 
@@ -42,27 +47,32 @@ class ProjectController extends BaseController
             return redirect()->to('/');
         }
 
+        $userId = (int) $session->get('id_user');
         $projectModel = new ProjectModel();
-        $id_project = $this->request->getPost('id_project');
+        $id = $this->request->getPost('id_project');
 
-        $data = [
-            'project'  => $this->request->getPost('project'),
-            'status'   => $this->request->getPost('status'),
-            'deadline' => $this->request->getPost('deadline'),
-        ];
+        if ($projectModel->where('id_project', $id)->where('id_user', $userId)->first()) {
+            $projectModel->update($id, [
+                'project'  => trim((string) $this->request->getPost('project')),
+                'status'   => $this->request->getPost('status') ?: 'not_started',
+                'deadline' => $this->request->getPost('deadline'),
+            ]);
+        }
 
-        $projectModel->update($id_project, $data);
-
-        return redirect()->to('/StudentPlanning');
+        return redirect()->to('/StudentPlanning')->with('toast_success', 'Group project berhasil diperbarui.');
     }
 
     public function delete_project()
     {
-        $id_project = $this->request->getPost('id_project');
-        $projectModel = new ProjectModel();
-        $projectModel->delete($id_project);
+        $session = session();
+        if (!$session->get('logged_in')) {
+            return redirect()->to('/');
+        }
 
-        return redirect()->to('/StudentPlanning');
+        $id = $this->request->getPost('id_project');
+        $projectModel = new ProjectModel();
+        $projectModel->where('id_project', $id)->where('id_user', (int) $session->get('id_user'))->delete();
+
+        return redirect()->to('/StudentPlanning')->with('toast_success', 'Group project berhasil dihapus.');
     }
 }
-?>

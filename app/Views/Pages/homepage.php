@@ -1,379 +1,293 @@
 <?php echo $this->extend('Components/sidebar'); ?>
 <?php echo $this->section('content'); ?>
-<style>
-        .task-list, .calendar {
-            padding: 1rem;
-        }
-        .task-list {
-            background-color: #f8f9fa;
-            border-right: 1px solid #dee2e6;
-        }
-        .calendar2 {
-            background-color: #e9ecef;
-        }
-        .task-item {
-            margin-bottom: 1rem;
-            padding: 1rem;
-            background-color: #fff;
-            border: 1px solid #dee2e6;
-            border-radius: .25rem;
-        }
-        .calendar2 .month {
-            font-size: 1.5rem;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 1rem;
-        }
-        .calendar2 table {
-            width: 100%;
-            table-layout: fixed;
-        }
-        .calendar2 th, .calendar2 td {
-            text-align: center;
-            padding: .5rem;
-            box-sizing: border-box;
-            border: 1px solid #dee2e6;
-        }
-        .calendar2 td.task-date {
-            font-weight: bold;
-            color: white;
-        }
-    </style>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .calendar {
-            display: flex;
-            flex-wrap: wrap;
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        .day, .day-name {
-            box-sizing: border-box;
-            width: calc(100% / 7);
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 5px;
-            cursor: pointer;
-        }
-        .day-name {
-            font-weight: bold;
-        }
-        .today {
-            background-color: #71A430;
-            color: white;
-            border-radius: 2vh;
-        }
-        .selected {
-            background-color: #007bff;
-            color: white;
-            border-radius: 2vh;  
-        }
-        .calendar-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 20px 0;
-        }
-        .calendar-controls button {
-            background-color: #71A430;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-        }
-        #selectedDate {
-            margin-top: 20px;
-            font-size: 1.2em;
-            font-weight: bold;
-        }
-    </style>
-    <style>
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        table, th, td {
-            border: 2px solid #71A430;
-        }
-        th, td {
-            padding: 10px;
-            text-align: left;
-        }
-        th {
-            background-color: #EBF4F6;
-            color: #71A430;
-        }
-        td {
-            background-color: #EBF4F6;
-            color: #71A430;
-        }
-        .action-icons {
-            display: flex;
-            gap: 10px;
-        }
-        .action-icons i {
-            cursor: pointer;
-        }
-    </style>
-    <!-- view profiel -->
-    <div class="profileLink-content content">
-    <?= $this->include('Pages/profile/profile') ?>
-    </div>
-    <!-- view home-->
-    <div class="homeLink-content content hidden">
-        <?=$this->include('Pages/home/home') ?>
-    </div>
-    <!-- view management & mentoring-->
-    <div class="managementLink-content content hidden">
-        <?=$this->include('Pages/M&M/m&m') ?>
-    </div>
-    <!-- view TodoList MM -->
-    <div class="todoListMMLink-content content hidden">
-    <?=$this->include('Pages/M&M/todoList/todoList') ?>
-    </div>
-    <!-- view TodoList MM -->
-    <div class="inputTodoListMMLink-content content hidden">
-    <?=$this->include('Pages/M&M/todoList/inputTodoList') ?>
-    </div>
-    <!--view MM jadwal Belajar -->
-    <div class="belajarLink-content content hidden">
-    <?=$this->include('Pages/M&M/belajar/jadwalBelajar') ?>
-    </div>  
-    <!--view MM input jadwal Belajar -->
-    <div class="inputBelajarLink-content content hidden">
-    <?=$this->include('Pages/M&M/belajar/inputJadwalBelajar') ?>
-    </div>  
-    <!-- view MM Mata Kuliah -->
-    <div class="mataKuliahLink-content content hidden row container">
-     <?=$this->include('Pages/M&M/mataKuliah/mataKuliah') ?>
-    </div>
-    <!-- view MM Mata Kuliah -->
-    <div class="inputMataKuliahLink-content content hidden row container">
-     <?=$this->include('Pages/M&M/mataKuliah/inputMataKuliah') ?>
-    </div>
-    <!-- view catatan -->
-    <div class="catatanLink-content content hidden">
-      <?=$this->include('Pages/M&M/mataKuliah/catatan') ?>
-    </div>
-    <!-- input catatan -->
-    <div class="inputCatatanLink-content content hidden">
-      <?=$this->include('Pages/M&M/mataKuliah/inputCatatan') ?>
-    </div>
-    <!-- detail Mata Kuliah -->
-    <div class="detailMataKuliahLink-content content hidden container">
-      <?=$this->include('Pages/M&M/mataKuliah/detailMataKuliah') ?>
-    </div>
-    <!-- detail Mata Kuliah -->
-    <div class="inputDetailMataKuliahLink-content content hidden container">
-      <?=$this->include('Pages/M&M/mataKuliah/inputDetailMataKuliahMateri') ?>
+
+    <!-- Profile -->
+    <div class="profileLink-content content hidden">
+        <?= $this->include('Pages/profile/profile') ?>
     </div>
 
-    <!-- MM tugas -->
-    <div class="tugasLink-content content container hidden">
-     <?=$this->include('Pages/M&M/tugas/tugas') ?>
+    <!-- Home Dashboard -->
+    <div class="homeLink-content content">
+        <?= $this->include('Pages/home/home') ?>
     </div>
-    <!-- input tugas -->
-    <div class="createTugas-content content hidden container ">
-    <?=$this->include('Pages/M&M/tugas/inputTugas') ?>
+
+    <!-- Manajemen & Monitoring Hub -->
+    <div class="managementLink-content content hidden">
+        <?= $this->include('Pages/M&M/m&m') ?>
     </div>
-    <!-- view MM Timeline Tugas -->
-    <div class="container timeLineLink-content content hidden">
-    <?=$this->include('Pages/M&M/timelineTugas/timelineTugas') ?>
+
+    <!-- To-Do List MM -->
+    <div class="todoListMMLink-content content hidden">
+        <?= $this->include('Pages/M&M/todoList/todoList') ?>
     </div>
-    <!-- view MM Timeline Tugas -->
-    <div class="container inputTimelineTugas-content content hidden">
-    <?=$this->include('Pages/M&M/timelineTugas/inputTimelineTugas') ?>
+    <div class="inputTodoListMMLink-content content hidden">
+        <?= $this->include('Pages/M&M/todoList/inputTodoList') ?>
     </div>
-    <!-- view MM jadwal Kuliah -->
+
+    <!-- Jadwal Belajar -->
+    <div class="belajarLink-content content hidden">
+        <?= $this->include('Pages/M&M/belajar/jadwalBelajar') ?>
+    </div>
+    <div class="inputBelajarLink-content content hidden">
+        <?= $this->include('Pages/M&M/belajar/inputJadwalBelajar') ?>
+    </div>
+
+    <!-- Mata Kuliah & Catatan & Materi -->
+    <div class="mataKuliahLink-content content hidden">
+        <?= $this->include('Pages/M&M/mataKuliah/mataKuliah') ?>
+    </div>
+    <div class="inputMataKuliahLink-content content hidden">
+        <?= $this->include('Pages/M&M/mataKuliah/inputMataKuliah') ?>
+    </div>
+    <div class="catatanLink-content content hidden">
+        <?= $this->include('Pages/M&M/mataKuliah/catatan') ?>
+    </div>
+    <div class="inputCatatanLink-content content hidden">
+        <?= $this->include('Pages/M&M/mataKuliah/inputCatatan') ?>
+    </div>
+    <div class="detailMataKuliahLink-content content hidden">
+        <?= $this->include('Pages/M&M/mataKuliah/detailMataKuliah') ?>
+    </div>
+    <div class="inputDetailMataKuliahLink-content content hidden">
+        <?= $this->include('Pages/M&M/mataKuliah/inputDetailMataKuliahMateri') ?>
+    </div>
+
+    <!-- Tugas -->
+    <div class="tugasLink-content content hidden">
+        <?= $this->include('Pages/M&M/tugas/tugas') ?>
+    </div>
+    <div class="createTugas-content content hidden">
+        <?= $this->include('Pages/M&M/tugas/inputTugas') ?>
+    </div>
+
+    <!-- Timeline Tugas -->
+    <div class="timeLineLink-content content hidden">
+        <?= $this->include('Pages/M&M/timelineTugas/timelineTugas') ?>
+    </div>
+    <div class="inputTimelineTugas-content content hidden">
+        <?= $this->include('Pages/M&M/timelineTugas/inputTimelineTugas') ?>
+    </div>
+
+    <!-- Jadwal Kuliah -->
     <div class="jadwalKuliahLink-content content hidden">
-        <?=$this->include('Pages/M&M/jadwalKuliah/jadwalKuliah') ?>
+        <?= $this->include('Pages/M&M/jadwalKuliah/jadwalKuliah') ?>
     </div>
-    <!-- input jk -->
-    <div class="createJadwalKuliah-content content hidden container">
-        <?=$this->include('Pages/M&M/jadwalKuliah/inputJadwalKuliah') ?>
+    <div class="createJadwalKuliah-content content hidden">
+        <?= $this->include('Pages/M&M/jadwalKuliah/inputJadwalKuliah') ?>
     </div>
-     <!-- view MM jawal Ujian -->
+
+    <!-- Jadwal Ujian -->
     <div class="jadwalUjianLink-content content hidden">
-    <?=$this->include('Pages/M&M/jadwalUjian/jadwalUjian') ?>
+        <?= $this->include('Pages/M&M/jadwalUjian/jadwalUjian') ?>
     </div>
-    <!-- inputJu -->
-    <div class="createJadwalUjian-content content container hidden">
-    <?=$this->include('Pages/M&M/jadwalUjian/inputJadwalUjian') ?>
+    <div class="createJadwalUjian-content content hidden">
+        <?= $this->include('Pages/M&M/jadwalUjian/inputJadwalUjian') ?>
     </div>
-    <!-- group project -->
+
+    <!-- Group Project Hub & Sub-views -->
     <div class="groupLink-content content hidden">
-    <?=$this->include('Pages/groupProject/groupProject') ?>
+        <?= $this->include('Pages/groupProject/groupProject') ?>
     </div>
-    <!-- group project (project)-->
     <div class="projectLink-content content hidden">
-        <?=$this->include('Pages/groupProject/project/project') ?>
+        <?= $this->include('Pages/groupProject/project/project') ?>
     </div>
-    <!-- group project (project)-->
-    <div class="inputProjectLink-content content hidden container">
-        <?=$this->include('Pages/groupProject/project/inputProject') ?>
+    <div class="inputProjectLink-content content hidden">
+        <?= $this->include('Pages/groupProject/project/inputProject') ?>
     </div>
-    <!-- group project todolist -->
     <div class="todoListLink-content content hidden">
-     <?=$this->include('Pages/groupProject/todoList/todoList') ?>
+        <?= $this->include('Pages/groupProject/todoList/todoList') ?>
     </div>
-    <!-- group project todolist -->
     <div class="inputTodoListLink-content content hidden">
-     <?=$this->include('Pages/groupProject/todoList/inputTodoList') ?>
+        <?= $this->include('Pages/groupProject/todoList/inputTodoList') ?>
     </div>
-    <!-- group project (meeting) -->
     <div class="meetingLink-content content hidden">
-    <?=$this->include('Pages/groupProject/meeting/meeting') ?>
+        <?= $this->include('Pages/groupProject/meeting/meeting') ?>
     </div>
-    <!-- group project (input meeting) -->
     <div class="inputMeetingLink-content content hidden">
-    <?=$this->include('Pages/groupProject/meeting/inputMeeting') ?>
+        <?= $this->include('Pages/groupProject/meeting/inputMeeting') ?>
     </div>
-    <!-- calender -->
+
+    <!-- Kalender -->
     <div class="calendarLink-content content hidden">
-        <?=$this->include('Pages/calender/calender') ?>
+        <?= $this->include('Pages/calender/calender') ?>
     </div>
 
     <script>
-    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    let selectedDateElement = null;
-    let currentYear = new Date().getFullYear();
-    let currentMonth = new Date().getMonth();
-    let notes = {};
+        (function () {
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-    async function fetchNotes(year, month) {
-        const response = await fetch(`StudentPlanning/getNotes?year=${year}&month=${month}`);
-        notes = await response.json();
-    }
+            let selectedDateStr = null;
+            let currentYear = new Date().getFullYear();
+            let currentMonth = new Date().getMonth();
+            let notes = {};
 
-    async function createCalendar(year, month) {
-        await fetchNotes(year, month);
-        const calendar = document.getElementById('calendar');
-        const monthYear = document.getElementById('monthYear');
-        calendar.innerHTML = '';
-
-        const today = new Date();
-        const currentDay = today.getDate();
-        const todayMonth = today.getMonth();
-        const todayYear = today.getFullYear();
-
-        monthYear.textContent = `${monthNames[month]} ${year}`;
-
-        // Add day names
-        dayNames.forEach(day => {
-            const dayNameCell = document.createElement('div');
-            dayNameCell.classList.add('day-name');
-            dayNameCell.textContent = day;
-            calendar.appendChild(dayNameCell);
-        });
-
-        const firstDayOfMonth = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        for (let i = 0; i < firstDayOfMonth; i++) {
-            const emptyCell = document.createElement('div');
-            emptyCell.classList.add('day');
-            calendar.appendChild(emptyCell);
-        }
-
-        for (let i = 1; i <= daysInMonth; i++) {
-            const dayCell = document.createElement('div');
-            dayCell.classList.add('day');
-            if (i === currentDay && month === todayMonth && year === todayYear) {
-                dayCell.classList.add('today');
-            }
-            dayCell.textContent = i;
-
-            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
-            if (notes[dateStr]) {
-                const icon = document.createElement('span');
-                icon.classList.add('note-icon');
-                icon.textContent = '📝';
-                dayCell.appendChild(icon);
+            function setCalendarFeedback(text, isError = false) {
+                const el = document.getElementById('calendarFeedback');
+                if (!el) return;
+                el.textContent = text;
+                el.className = 'small fw-semibold mt-2 ' + (isError ? 'text-danger' : 'text-primary');
+                if (text) {
+                    setTimeout(() => {
+                        if (el.textContent === text) el.textContent = '';
+                    }, 3000);
+                }
             }
 
-            dayCell.addEventListener('click', () => selectDate(dayCell, year, month, i));
-            calendar.appendChild(dayCell);
-        }
-    }
+            async function fetchNotes(year, month) {
+                try {
+                    const response = await fetch(`StudentPlanning/getNotes?year=${year}&month=${month}`);
+                    notes = await response.json();
+                } catch (err) {
+                    notes = {};
+                }
+            }
 
-    function selectDate(element, year, month, day) {
-        if (selectedDateElement) {
-            selectedDateElement.classList.remove('selected');
-        }
-        element.classList.add('selected');
-        selectedDateElement = element;
-        const selectedDate = new Date(year, month, day);
-        const dayName = dayNames[selectedDate.getDay()];
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        document.getElementById('selectedDateText').textContent = `Selected Date: ${dayName}, ${monthNames[month]} ${day}, ${year}`;
-        document.getElementById('noteInput').value = notes[dateStr] || '';
-        document.getElementById('noteForm').dataset.date = dateStr;
-    }
+            async function createCalendar(year, month) {
+                await fetchNotes(year, month);
+                const calendar = document.getElementById('calendar');
+                const monthYear = document.getElementById('monthYear');
+                if (!calendar || !monthYear) return;
 
-    async function saveNote() {
-        const noteInput = document.getElementById('noteInput').value;
-        const date = document.getElementById('noteForm').dataset.date;
-        await fetch('StudentPlanning/saveNote', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ date, note: noteInput })
-        });
-        await createCalendar(currentYear, currentMonth);
-        selectDate(selectedDateElement, currentYear, currentMonth, new Date(date).getDate());
-    }
+                calendar.innerHTML = '';
 
-    async function deleteNote() {
-        const date = document.getElementById('noteForm').dataset.date;
-        await fetch('StudentPlanning/deleteNote', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ date })
-        });
-        await createCalendar(currentYear, currentMonth);
-        document.getElementById('noteInput').value = '';
-        document.getElementById('selectedDateText').textContent = 'Selected Date:';
-    }
+                const today = new Date();
+                const currentDay = today.getDate();
+                const todayMonth = today.getMonth();
+                const todayYear = today.getFullYear();
 
-    function navigateMonth(offset) {
-        currentMonth += offset;
-        if (currentMonth < 0) {
-            currentMonth = 11;
-            currentYear--;
-        } else if (currentMonth > 11) {
-            currentMonth = 0;
-            currentYear++;
-        }
-        createCalendar(currentYear, currentMonth);
-    }
+                monthYear.textContent = `${monthNames[month]} ${year}`;
 
-    document.addEventListener('DOMContentLoaded', function () {
-        document.getElementById('prevMonth').addEventListener('click', function () {
-            navigateMonth(-1);
-        });
+                dayNames.forEach(day => {
+                    const dayNameCell = document.createElement('div');
+                    dayNameCell.className = 'day-name';
+                    dayNameCell.textContent = day;
+                    calendar.appendChild(dayNameCell);
+                });
 
-        document.getElementById('nextMonth').addEventListener('click', function () {
-            navigateMonth(1);
-        });
+                const firstDayOfMonth = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-        document.getElementById('noteForm').addEventListener('submit', function (e) {
-            e.preventDefault();
-            saveNote();
-        });
+                for (let i = 0; i < firstDayOfMonth; i++) {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'day empty';
+                    calendar.appendChild(emptyCell);
+                }
 
-        document.getElementById('deleteNote').addEventListener('click', deleteNote);
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                    const dayCell = document.createElement('div');
+                    dayCell.className = 'day';
+                    dayCell.dataset.date = dateStr;
 
-        createCalendar(currentYear, currentMonth);
-    });
-</script>
+                    if (i === currentDay && month === todayMonth && year === todayYear) {
+                        dayCell.classList.add('today');
+                    }
+                    if (selectedDateStr === dateStr) {
+                        dayCell.classList.add('selected');
+                    }
+
+                    const numSpan = document.createElement('span');
+                    numSpan.textContent = i;
+                    dayCell.appendChild(numSpan);
+
+                    if (notes[dateStr]) {
+                        const dot = document.createElement('span');
+                        dot.className = 'note-dot';
+                        dot.title = 'Memiliki catatan';
+                        dayCell.appendChild(dot);
+                    }
+
+                    dayCell.addEventListener('click', () => selectDate(dayCell, year, month, i));
+                    calendar.appendChild(dayCell);
+                }
+            }
+
+            function selectDate(element, year, month, day) {
+                document.querySelectorAll('#calendar .day.selected').forEach(el => el.classList.remove('selected'));
+                if (element) element.classList.add('selected');
+
+                const selectedDate = new Date(year, month, day);
+                const dayName = dayNames[selectedDate.getDay()];
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                selectedDateStr = dateStr;
+
+                document.getElementById('selectedDateText').textContent = `${dayName}, ${day} ${monthNames[month]} ${year}`;
+                document.getElementById('noteInput').value = notes[dateStr] || '';
+                document.getElementById('noteForm').dataset.date = dateStr;
+            }
+
+            async function saveNote() {
+                const noteInput = document.getElementById('noteInput').value.trim();
+                const date = document.getElementById('noteForm').dataset.date;
+                if (!date) {
+                    setCalendarFeedback('Pilih tanggal di kalender terlebih dahulu.', true);
+                    return;
+                }
+                await fetch('StudentPlanning/saveNote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, note: noteInput })
+                });
+                await createCalendar(currentYear, currentMonth);
+                const [y, m, d] = date.split('-').map(Number);
+                const cell = document.querySelector(`#calendar .day[data-date="${date}"]`);
+                selectDate(cell, y, m - 1, d);
+                setCalendarFeedback('Catatan berhasil disimpan.');
+                if (typeof window.showToast === 'function') window.showToast('Catatan kalender berhasil disimpan.', 'success');
+            }
+
+            async function deleteNote() {
+                const date = document.getElementById('noteForm').dataset.date;
+                if (!date) {
+                    setCalendarFeedback('Pilih tanggal yang ingin dihapus catatannya.', true);
+                    return;
+                }
+                await fetch('StudentPlanning/deleteNote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date })
+                });
+                await createCalendar(currentYear, currentMonth);
+                document.getElementById('noteInput').value = '';
+                setCalendarFeedback('Catatan dihapus.');
+                if (typeof window.showToast === 'function') window.showToast('Catatan kalender berhasil dihapus.', 'success');
+            }
+
+            function navigateMonth(offset) {
+                currentMonth += offset;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                } else if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                createCalendar(currentYear, currentMonth);
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                document.getElementById('prevMonth')?.addEventListener('click', () => navigateMonth(-1));
+                document.getElementById('nextMonth')?.addEventListener('click', () => navigateMonth(1));
+                document.getElementById('todayMonth')?.addEventListener('click', () => {
+                    const now = new Date();
+                    currentYear = now.getFullYear();
+                    currentMonth = now.getMonth();
+                    createCalendar(currentYear, currentMonth);
+                });
+
+                document.getElementById('noteForm')?.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    saveNote();
+                });
+
+                document.getElementById('deleteNote')?.addEventListener('click', deleteNote);
+
+                createCalendar(currentYear, currentMonth);
+            });
+        })();
+    </script>
 <?php echo $this->endSection(); ?>

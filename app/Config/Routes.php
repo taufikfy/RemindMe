@@ -11,6 +11,7 @@ $routes->get('/', 'StudentPlanning::login');
 $routes->post('/auth/loginUser', 'StudentPlanning::loginUser');
 $routes->get('/register', 'StudentPlanning::register');
 $routes->post('/auth/registerUser', 'StudentPlanning::registerUser');
+$routes->get('/logout', 'StudentPlanning::logout');
 
 //index
 $routes->get('StudentPlanning', 'StudentPlanning::index');
@@ -104,6 +105,18 @@ $routes->get('StudentPlanning/getMatkulDetails/(:num)', 'DetailmatkulController:
 
 //message
 $routes->post('StudentPlanning/input_message', 'MessageController::input_message');
+
+//AI Assistant (Gemini)
+$routes->post('StudentPlanning/ai/quick_add', 'AiController::quickAdd');
+$routes->post('StudentPlanning/ai/study_plan', 'AiController::studyPlan');
+$routes->post('StudentPlanning/ai/apply_study_plan', 'AiController::applyStudyPlan');
+$routes->post('StudentPlanning/ai/breakdown_tugas', 'AiController::breakdownTugas');
+$routes->post('StudentPlanning/ai/apply_todos', 'AiController::applyTodos');
+$routes->post('StudentPlanning/ai/summarize_materi', 'AiController::summarizeMateri');
+$routes->post('StudentPlanning/ai/save_summary_to_catatan', 'AiController::saveSummaryToCatatan');
+$routes->post('StudentPlanning/ai/generate_quiz', 'AiController::generateQuiz');
+$routes->post('StudentPlanning/ai/meeting_summary', 'AiController::meetingSummary');
+$routes->post('StudentPlanning/ai/apply_group_todos', 'AiController::applyGroupTodos');
 
 $routes->get('sidebar/(:any)', 'SidebarController::index/$1');
 

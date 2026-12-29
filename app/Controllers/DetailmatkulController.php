@@ -6,12 +6,9 @@ use App\Models\MateriModel;
 use App\Models\TugasModel;
 use App\Models\CatatanMatkulModel;
 use App\Models\MatkulModel;
-use App\Controllers\BaseController;
-use CodeIgniter\CLI\Console;
 
 class DetailmatkulController extends BaseController
 {
-
     public function show($id_matkul = null)
     {
         $session = session();
@@ -19,23 +16,22 @@ class DetailmatkulController extends BaseController
             return redirect()->to('/');
         }
 
+        $userId = (int) $session->get('id_user');
         $matkulModel = new MatkulModel();
-        $matkul = $matkulModel->find($id_matkul);
+        $matkul = $matkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->first();
+        if (!$matkul) {
+            return redirect()->to('/StudentPlanning');
+        }
 
         $materiModel = new MateriModel();
-        $materis = $materiModel->getMateriByIdMatkul($id_matkul);
-
         $tugasModel = new TugasModel();
-        $tugass = $tugasModel->getTugasByIdMatkul($id_matkul);
-
         $catatanMatkulModel = new CatatanMatkulModel();
-        $catatans = $catatanMatkulModel->getCatatanByIdMatkul($id_matkul);
 
         $data = [
-            'matkul' => $matkul,
-            'materis' => $materis,
-            'tugass' => $tugass,
-            'catatans' => $catatans,
+            'matkul'   => $matkul,
+            'materis'  => $materiModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->findAll(),
+            'tugass'   => $tugasModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->findAll(),
+            'catatans' => $catatanMatkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->findAll(),
         ];
 
         return view('Pages/homepage', $data);
@@ -43,95 +39,95 @@ class DetailmatkulController extends BaseController
 
     public function getMatkulDetails($id_matkul)
     {
-        $materiModel = new MateriModel();
-        $materis = $materiModel->getMateriByIdMatkul($id_matkul);
+        $session = session();
+        if (!$session->get('logged_in')) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
+        }
 
+        $userId = (int) $session->get('id_user');
+        $matkulModel = new MatkulModel();
+        $matkul = $matkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->first();
+        if (!$matkul) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Mata kuliah tidak ditemukan']);
+        }
+
+        $materiModel = new MateriModel();
         $tugasModel = new TugasModel();
-        $tugass = $tugasModel->getTugasByIdMatkul($id_matkul);
-
         $catatanMatkulModel = new CatatanMatkulModel();
-        $catatans = $catatanMatkulModel->getCatatanByIdMatkul($id_matkul);
 
-        $data = [
-            'materis' => $materis,
-            'tugass' => $tugass,
-            'catatans' => $catatans,
-        ];
-
-        return $this->response->setJSON($data);
-    }
-    
-public function input_materi()
-{
-    $session = session();
-    if (!$session->get('logged_in')) {
-        return redirect()->to('/');
+        return $this->response->setJSON([
+            'matkul'   => $matkul,
+            'materis'  => $materiModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->findAll(),
+            'tugass'   => $tugasModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->findAll(),
+            'catatans' => $catatanMatkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->findAll(),
+        ]);
     }
 
-    $id_matkul = $this->request->getPost('matkul_id'); // Get id_matkul from hidden input field
-
-    // Validate id_matkul
-    if (empty($id_matkul) || !$this->isMatkulExist($id_matkul)) {
-        return redirect()->to('/StudentPlanning')->with('error', 'ID Matkul tidak valid');
-    }
-
-    // Get uploaded file
-    $file = $this->request->getFile('materi');
-
-    // Validate the uploaded file
-    if ($file->isValid() && !$file->hasMoved()) {
-        $fileName = $file->getName(); // Generate random file name to avoid conflicts
-        $file->move('./assets/materi', $fileName); // Move file to specified directory
-
-        // Prepare data to be saved
-        $data = [
-            'materi' => $fileName,
-            'id_matkul' => $id_matkul,
-            'id_user' => $session->get('id_user'),
-        ];
-
-        // Save the data using the model
-        $materiModel = new MateriModel();
-        $materiModel->insert($data); // Use insert() method to insert data into materis table
-
-        return redirect()->to('/StudentPlanning')->with('success', 'File berhasil diupload');
-    } else {
-        // Handle file upload failure
-        return redirect()->to('/StudentPlanning')->with('error', 'File upload failed');
-    }
-}
-
-
-
-
-private function isMatkulExist($id_matkul)
-{
-    $matkulModel = new MatkulModel();
-    return $matkulModel->find($id_matkul) !== null;
-}
-
-
-    public function resetMateri($id_matkul) {
+    public function input_materi()
+    {
         $session = session();
         if (!$session->get('logged_in')) {
             return redirect()->to('/');
         }
-    
-        // Pastikan id_matkul valid
-        if (!$id_matkul) {
-            return redirect()->to('/StudentPlanning')->with('error', 'ID Matkul tidak ditemukan');
+
+        $userId = (int) $session->get('id_user');
+        $id_matkul = $this->request->getPost('matkul_id');
+
+        if (empty($id_matkul) || !$this->isMatkulOwnedByUser($id_matkul, $userId)) {
+            return redirect()->to('/StudentPlanning')->with('toast_error', 'Mata kuliah tidak valid.');
         }
-    
-        // Hapus semua materi yang terkait dengan id_matkul
-        $materiModel = new MateriModel(); // Sesuaikan dengan model yang Anda gunakan
-        $deleted = $materiModel->where('id_matkul', $id_matkul)->delete();
-    
-        if ($deleted) {
-            return $this->response->setJSON(['message' => 'Materi berhasil dihapus']);
-        } else {
-            return $this->response->setJSON(['error' => 'Gagal menghapus materi']);
+
+        $file = $this->request->getFile('materi');
+        if (!$file || !$file->isValid() || $file->hasMoved()) {
+            return redirect()->to('/StudentPlanning')->with('toast_error', 'Gagal mengunggah file materi.');
         }
+
+        $ext = strtolower($file->getExtension());
+        if ($ext !== 'pdf') {
+            return redirect()->to('/StudentPlanning')->with('toast_error', 'Materi harus berupa file PDF.');
+        }
+
+        if ($file->getSizeByUnit('mb') > 10) {
+            return redirect()->to('/StudentPlanning')->with('toast_error', 'Ukuran file materi maksimal 10 MB.');
+        }
+
+        $fileName = $file->getName();
+        $file->move('./assets/materi', $fileName, true);
+
+        $materiModel = new MateriModel();
+        $materiModel->insert([
+            'materi'    => $fileName,
+            'id_matkul' => $id_matkul,
+            'id_user'   => $userId,
+        ]);
+
+        return redirect()->to('/StudentPlanning')->with('toast_success', 'Materi PDF berhasil diunggah.');
     }
 
-    
+    private function isMatkulOwnedByUser($id_matkul, int $userId): bool
+    {
+        $matkulModel = new MatkulModel();
+        return $matkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->first() !== null;
+    }
+
+    public function resetMateri($id_matkul)
+    {
+        $session = session();
+        if (!$session->get('logged_in')) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Unauthorized']);
+        }
+
+        $userId = (int) $session->get('id_user');
+        if (!$id_matkul || !$this->isMatkulOwnedByUser($id_matkul, $userId)) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Mata kuliah tidak ditemukan']);
+        }
+
+        $materiModel = new MateriModel();
+        $deleted = $materiModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->delete();
+
+        if ($deleted) {
+            return $this->response->setJSON(['message' => 'Semua materi berhasil dihapus']);
+        }
+        return $this->response->setJSON(['error' => 'Gagal menghapus materi']);
+    }
 }

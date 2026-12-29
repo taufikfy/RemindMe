@@ -1,78 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <title>Sign Up — RemindMe Student Planner</title>
+    <link rel="icon" type="image/png" href="<?= base_url('assets/images/logo-icon.png') ?>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        .signup-title {
-            color: #71A430;
-        }
-        .signup-button {
-            background-color: #71A430;
-        }
-        .signup-input {
-            padding: 0.75rem;
-            border-radius: 0.5rem;
-        }
-        .error-message {
-            color: red;
-            font-size: 0.875rem;
-            margin-top: 0.25rem;
-        }
-        /* Tambahkan style untuk shadow merah pada error */
-        .signup-input.error {
-            border: 2px solid red !important;
-            box-shadow: 0 0 0 0.2rem rgba(255, 0, 0, 0.25) !important;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="<?= base_url('assets/css/remindme.css?v=8') ?>">
 </head>
-<body>
-    <nav class="container">
-        <div class="col-2">
-            <img src="<?=base_url('assets/images/logo.jpg') ?>" class="img-fluid" alt="Logo">
-        </div>
-    </nav>
-    <div class="container d-flex flex-column align-items-center signup-container">
-        <div class="row w-100">
-            <div class="col-12 col-md-6 d-flex flex-column align-items-center text-center mb-4 mb-md-0">
-                <h1 class="fw-bold signup-title">Sign Up</h1>
-                <div class="mt-5 w-75">
-                    <form id="signupForm" method="POST" action="/auth/registerUser">
-                        <input style="outline: none;" class="signup-input w-100 mb-3" type="text" placeholder="Name" name="nama" required>
-                        <input style="outline: none;" class="signup-input w-100 mb-3" type="email" placeholder="Your Email" name="email" required>
-                        <div class="input-group mb-3">
-                            <input style="outline: none;" id="password" name="password" class="col-10 signup-input" type="password" placeholder="Password" required>
-                            <button type="button" class="btn btn-outline-secondary col-2" id="togglePassword">Show</button>
+<body class="rm-auth-body">
+    <main class="rm-auth-shell">
+        <div class="rm-auth-card">
+            <div class="row g-0">
+                <!-- Form Pane -->
+                <div class="col-lg-7 rm-auth-form-pane d-flex flex-column justify-content-center">
+                    <div class="mb-4 d-lg-none">
+                        <img src="<?= base_url('assets/images/logo-horizontal.png?v=3') ?>" alt="RemindMe Student Planner" style="height: 56px; width: auto; object-fit: contain;">
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="rm-badge rm-badge-green mb-2"><i class="bi bi-person-plus-fill"></i> Mulai Gratis</span>
+                        <h1 class="fw-bold mb-1" style="font-size: 1.75rem; letter-spacing: -0.02em;">Buat Akun RemindMe</h1>
+                        <p class="mb-0" style="color: var(--rm-text-muted); font-size: 0.92rem;">Daftar dalam hitungan detik untuk mengelola seluruh jadwal akademik Anda.</p>
+                    </div>
+
+                    <?php if (session()->getFlashdata('msg')): ?>
+                        <div class="alert alert-danger d-flex align-items-center gap-2 rounded-3 py-2 px-3 mb-4" role="alert" style="font-size: 0.88rem;">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span><?= esc(session()->getFlashdata('msg')) ?></span>
                         </div>
-                        <div class="input-group mb-3">
-                            <input style="outline: none;" id="confirmPassword" name="confirmPassword" class="col-10 signup-input" type="password" placeholder="Confirm Password" required>
-                            <button type="button" class="btn btn-outline-secondary col-2" id="toggleConfirmPassword">Show</button>
+                    <?php endif; ?>
+
+                    <form id="signupForm" method="POST" action="/auth/registerUser" class="d-flex flex-column gap-3">
+                        <div>
+                            <label for="registerNama" class="rm-form-label">Nama Lengkap</label>
+                            <div class="rm-auth-input-wrap">
+                                <i class="bi bi-person rm-input-icon"></i>
+                                <input id="registerNama" class="form-control rm-input" type="text" placeholder="Nama lengkap Anda" name="nama" required autocomplete="name">
+                            </div>
                         </div>
-                        <div id="passwordMismatch" class="error-message"></div>
-                        <button type="submit" class="signup-button text-white fw-bold w-100 p-2 my-3">Create Account</button>
+
+                        <div>
+                            <label for="registerEmail" class="rm-form-label">Email</label>
+                            <div class="rm-auth-input-wrap">
+                                <i class="bi bi-envelope rm-input-icon"></i>
+                                <input id="registerEmail" class="form-control rm-input" type="email" placeholder="nama@email.com" name="email" required autocomplete="email">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="password" class="rm-form-label">Password</label>
+                            <div class="rm-auth-input-wrap">
+                                <i class="bi bi-lock rm-input-icon"></i>
+                                <input id="password" name="password" class="form-control rm-input" style="padding-right: 2.75rem;" type="password" placeholder="Buat password" required autocomplete="new-password">
+                                <button type="button" class="rm-pwd-toggle" id="togglePassword" aria-label="Tampilkan password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="confirmPassword" class="rm-form-label">Konfirmasi Password</label>
+                            <div class="rm-auth-input-wrap">
+                                <i class="bi bi-shield-lock rm-input-icon"></i>
+                                <input id="confirmPassword" name="confirmPassword" class="form-control rm-input" style="padding-right: 2.75rem;" type="password" placeholder="Ulangi password" required autocomplete="new-password">
+                                <button type="button" class="rm-pwd-toggle" id="toggleConfirmPassword" aria-label="Tampilkan konfirmasi password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div id="passwordMismatch" class="text-danger fw-medium mt-1" style="font-size: 0.82rem;"></div>
+                        </div>
+
+                        <button type="submit" class="btn-rm-primary w-100 py-2 mt-2" style="font-size: 0.96rem;">
+                            <span>Create Account</span>
+                            <i class="bi bi-check-lg"></i>
+                        </button>
                     </form>
-                    <p class="fw-bold">Sudah Punya Akun? <a href="/" class="fw-bold text-primary">Sign In</a></p>
+
+                    <div class="text-center mt-4 pt-3" style="border-top: 1px solid var(--rm-border); font-size: 0.9rem; color: var(--rm-text-secondary);">
+                        Sudah punya akun?
+                        <a href="/" class="fw-bold text-primary ms-1">Sign In</a>
+                    </div>
+                </div>
+
+                <!-- Illustration Aside -->
+                <div class="col-lg-5 rm-auth-aside d-none d-lg-flex">
+                    <div>
+                        <span class="rm-brand-pill">
+                            <img src="<?= base_url('assets/images/logo-horizontal-outlined.png?v=5') ?>" alt="RemindMe Student Planner" class="rm-logo-auth">
+                        </span>
+                    </div>
+
+                    <div class="text-center my-4 position-relative" style="z-index: 1;">
+                        <img src="<?= base_url('assets/images/logo-vertical-outlined.png?v=5') ?>" class="rm-logo-vertical" alt="RemindMe Student Planner">
+                    </div>
+
+                    <div class="position-relative" style="z-index: 1;">
+                        <h3 class="fw-bold mb-2" style="font-size: 1.25rem;">Lebih produktif setiap hari</h3>
+                        <p class="mb-0" style="color: rgba(255,255,255,0.82); font-size: 0.88rem;">
+                            Pantau prioritas tugas harian, jadwal ujian, dan catatan kuliah langsung dari dashboard modern Anda.
+                        </p>
+                    </div>
                 </div>
             </div>
-            <div class="col-12 col-md-6 d-flex justify-content-center">
-                <img src="<?=base_url('assets/images/register.svg') ?>" class="img-fluid signup-img" alt="Register Illustration">
-            </div>
         </div>
-    </div>
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
-
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             const form = document.querySelector('#signupForm');
             const passwordInput = document.querySelector('#password');
             const confirmPasswordInput = document.querySelector('#confirmPassword');
@@ -80,41 +120,41 @@
             const togglePassword = document.querySelector('#togglePassword');
             const toggleConfirmPassword = document.querySelector('#toggleConfirmPassword');
 
-            togglePassword.addEventListener('click', function() {
-                if (passwordInput.type === 'password') {
-                    passwordInput.type = 'text';
-                    togglePassword.textContent = 'Hide';
-                } else {
-                    passwordInput.type = 'password';
-                    togglePassword.textContent = 'Show';
-                }
-            });
+            function bindToggle(button, input) {
+                button.addEventListener('click', function () {
+                    const icon = this.querySelector('i');
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.className = 'bi bi-eye-slash';
+                    } else {
+                        input.type = 'password';
+                        icon.className = 'bi bi-eye';
+                    }
+                });
+            }
 
-            toggleConfirmPassword.addEventListener('click', function() {
-                if (confirmPasswordInput.type === 'password') {
-                    confirmPasswordInput.type = 'text';
-                    toggleConfirmPassword.textContent = 'Hide';
-                } else {
-                    confirmPasswordInput.type = 'password';
-                    toggleConfirmPassword.textContent = 'Show';
-                }
-            });
+            bindToggle(togglePassword, passwordInput);
+            bindToggle(toggleConfirmPassword, confirmPasswordInput);
 
-            confirmPasswordInput.addEventListener('input', function() {
-                if (confirmPasswordInput.value !== passwordInput.value) {
-                    confirmPasswordInput.classList.add('error');
-                    passwordMismatchError.textContent = 'Password and Confirm Password do not match';
-                } else {
-                    confirmPasswordInput.classList.remove('error');
-                    passwordMismatchError.textContent = '';
+            function validateMatch() {
+                if (confirmPasswordInput.value && confirmPasswordInput.value !== passwordInput.value) {
+                    confirmPasswordInput.classList.add('rm-input-error');
+                    passwordMismatchError.textContent = 'Password dan Konfirmasi Password tidak cocok.';
+                    return false;
                 }
-            });
+                confirmPasswordInput.classList.remove('rm-input-error');
+                passwordMismatchError.textContent = '';
+                return true;
+            }
 
-            form.addEventListener('submit', function(event) {
+            confirmPasswordInput.addEventListener('input', validateMatch);
+            passwordInput.addEventListener('input', validateMatch);
+
+            form.addEventListener('submit', function (event) {
                 if (confirmPasswordInput.value !== passwordInput.value) {
                     event.preventDefault();
-                    confirmPasswordInput.classList.add('error');
-                    passwordMismatchError.textContent = 'Password and Confirm Password do not match';
+                    confirmPasswordInput.classList.add('rm-input-error');
+                    passwordMismatchError.textContent = 'Password dan Konfirmasi Password tidak cocok.';
                 }
             });
         });

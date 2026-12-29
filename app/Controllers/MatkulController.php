@@ -6,50 +6,61 @@ use App\Models\MatkulModel;
 
 class MatkulController extends BaseController
 {
-
     public function input_matkul()
-{
-    $matkulModel = new MatkulModel();
+    {
+        $session = session();
+        if (!$session->get('logged_in')) {
+            return redirect()->to('/');
+        }
 
-    // Validasi apakah file gambar telah dipilih
-    if (!empty($_FILES['gambar']['name'])) {
-        // Proses upload gambar
-        $gambar = $this->request->getFile('gambar');
-        $gambar->move(ROOTPATH . 'public/uploads');
-        $gambarName = $gambar->getName();
-    } else {
-        // Jika tidak ada gambar yang dipilih, gunakan gambar default
+        $matkulModel = new MatkulModel();
         $gambarName = 'kelas.svg';
+        $gambar = $this->request->getFile('gambar');
+
+        if ($gambar && $gambar->getError() !== UPLOAD_ERR_NO_FILE) {
+            if (!$gambar->isValid() || $gambar->hasMoved()) {
+                return redirect()->to('/StudentPlanning')->with('toast_error', 'File gambar tidak valid.');
+            }
+            $ext = strtolower($gambar->getExtension());
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'svg'], true)) {
+                return redirect()->to('/StudentPlanning')->with('toast_error', 'Format gambar sampul harus JPG, PNG, WEBP, atau SVG.');
+            }
+            if ($gambar->getSizeByUnit('mb') > 2) {
+                return redirect()->to('/StudentPlanning')->with('toast_error', 'Ukuran gambar sampul maksimal 2 MB.');
+            }
+            $gambarName = $gambar->getRandomName();
+            $gambar->move(ROOTPATH . 'public/uploads', $gambarName);
+        }
+
+        $matkulModel->insert([
+            'matkul'   => trim((string) $this->request->getPost('matkul')),
+            'semester' => (int) $this->request->getPost('semester'),
+            'gambar'   => $gambarName,
+            'id_user'  => (int) $session->get('id_user'),
+        ]);
+
+        return redirect()->to('/StudentPlanning')->with('toast_success', 'Mata kuliah berhasil ditambahkan.');
     }
-
-    // Proses input data mata kuliah
-    $data = [
-        'matkul' => $this->request->getPost('matkul'),
-        'semester' => $this->request->getPost('semester'),
-        'gambar' => $gambarName,
-        'id_user' => session()->get('id_user'),
-    ];
-
-    $matkulModel->insert($data);
-
-    return redirect()->to('/StudentPlanning');
-}
-
 
     public function delete_matkul()
     {
         $session = session();
         if (!$session->get('logged_in')) {
-            return redirect()->to('/login');
+            return redirect()->to('/');
         }
 
+        $userId = (int) $session->get('id_user');
         $matkulModel = new MatkulModel();
         $id_matkul = $this->request->getPost('id_matkul');
 
-        // Menyertakan klausa where untuk memastikan hanya satu baris yang dihapus
-        $matkulModel->where('id_matkul', $id_matkul)->delete();
+        $existing = $matkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->first();
+        if ($existing) {
+            if (!empty($existing['gambar']) && $existing['gambar'] !== 'kelas.svg' && is_file(ROOTPATH . 'public/uploads/' . $existing['gambar'])) {
+                @unlink(ROOTPATH . 'public/uploads/' . $existing['gambar']);
+            }
+            $matkulModel->where('id_matkul', $id_matkul)->where('id_user', $userId)->delete();
+        }
 
-        return redirect()->to('/StudentPlanning');
+        return redirect()->to('/StudentPlanning')->with('toast_success', 'Mata kuliah berhasil dihapus.');
     }
-
 }

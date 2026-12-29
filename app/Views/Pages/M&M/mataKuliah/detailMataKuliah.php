@@ -1,15 +1,30 @@
-<h3 class="text-primary fw-bold position-relative text-decoration-underline">
-    <a href="#" id="mataKuliahLink" style="color: #71A430;">Mata Kuliah</a><span style="background-color: #71A430;"></span>
-</h3>
-<h3 class="my-4 text-primary fw-bold position-relative">Materi</h3>
-<div class="bg-second rounded-4 border border-black p-2" id="materiSection">
-    <div id="materiContent" class="row p-2">
-        <!-- Data materi akan ditampilkan di sini -->
+<div class="rm-page-header">
+    <div>
+        <div class="mb-2">
+            <button type="button" class="btn-rm-outline py-1 px-2" style="font-size: 0.8rem;" data-nav="mataKuliahLink">
+                <i class="bi bi-arrow-left"></i> Kembali ke Mata Kuliah
+            </button>
+        </div>
+        <h2 class="rm-page-heading">
+            <i class="bi bi-folder2-open text-primary"></i>
+            <span id="detailMatkulTitle">Materi Mata Kuliah</span>
+        </h2>
+        <p class="rm-page-subtitle">Daftar dokumen materi PDF yang tersimpan untuk mata kuliah ini.</p>
     </div>
-    <div class="justify-content-end d-flex gap-4 mt-5">
-        <button class="bg-second text-primary fw-semibold rounded-4 px-4 border-black" onclick="resetMateri()">Reset</button>
-        <a href="#" id="inputDetailMataKuliahLink">
-            <button class="bg-primary text-white fw-semibold rounded-4 px-4">Add</button>
-        </a>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-rm-danger-soft" onclick="resetMateri()">
+            <i class="bi bi-trash"></i> Reset Semua
+        </button>
+        <button type="button" class="btn-rm-primary" data-nav="inputDetailMataKuliahLink">
+            <i class="bi bi-cloud-arrow-up"></i> Upload Materi
+        </button>
+    </div>
+</div>
+
+<div class="rm-card" id="materiSection">
+    <div class="rm-card-body">
+        <div id="materiContent">
+            <!-- Data materi dimuat secara dinamis -->
+        </div>
     </div>
 </div>

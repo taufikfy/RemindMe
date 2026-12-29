@@ -17,23 +17,27 @@ class User extends Migration
             ],
             'nama' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '30',
+                'constraint' => '100',
             ],
             'email' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '30'
+                'constraint' => '120',
             ],
             'profile_picture'=> [
                 'type'       => 'VARCHAR',
-                'constraint' => '100'
+                'constraint' => '150',
+                'null'       => true,
+                'default'    => '',
             ],
             'username' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '10',
+                'constraint' => '50',
+                'null'       => true,
+                'default'    => '',
             ],
             'password' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '10'
+                'constraint' => '255',
             ],
             'semester' => [
                 'type'       => 'VARCHAR',
@@ -42,17 +46,17 @@ class User extends Migration
             ],
             'nim' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '20',
+                'constraint' => '30',
                 'null'       => true,
             ],
             'prodi' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '20',
+                'constraint' => '80',
                 'null'       => true,
             ],
             'instansi' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '20',
+                'constraint' => '100',
                 'null'       => true,
             ],
         ]);
