@@ -201,17 +201,11 @@ class Database extends Config
 
         $pg = \App\Libraries\PostgresBootstrapper::parseUrl();
         if ($pg !== null) {
-            $dsn = sprintf(
-                'host=%s port=%d dbname=%s user=%s password=%s sslmode=require connect_timeout=8',
-                $pg['host'],
-                $pg['port'],
-                $pg['dbname'],
-                $pg['user'],
-                $pg['pass']
-            );
+            putenv('PGSSLMODE=require');
+            putenv('PGCONNECT_TIMEOUT=8');
 
             $this->default = [
-                'DSN'          => $dsn,
+                'DSN'          => '',
                 'hostname'     => $pg['host'],
                 'username'     => $pg['user'],
                 'password'     => $pg['pass'],
@@ -224,7 +218,7 @@ class Database extends Config
                 'charset'      => 'utf8',
                 'DBCollat'     => '',
                 'swapPre'      => '',
-                'encrypt'      => true,
+                'encrypt'      => false,
                 'compress'     => false,
                 'strictOn'     => false,
                 'failover'     => [],

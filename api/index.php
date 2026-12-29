@@ -7,6 +7,8 @@ $defaults = [
     'VERCEL'         => '1',
     'CI_ENVIRONMENT' => 'production',
     'DB_SCHEMA'      => 'remindme',
+    'PGSSLMODE'      => 'require',
+    'PGCONNECT_TIMEOUT' => '8',
     'GEMINI_MODEL'   => 'gemini-2.5-flash',
 ];
 
