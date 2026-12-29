@@ -15,7 +15,7 @@ use Throwable;
  */
 class PostgresBootstrapper
 {
-    private const MARKER_VERSION = 'v1';
+    private const MARKER_VERSION = 'v2';
 
     public static function databaseUrl(): string
     {
@@ -92,10 +92,11 @@ class PostgresBootstrapper
             $pdo->exec("
                 CREATE TABLE IF NOT EXISTS ci_sessions (
                     id VARCHAR(128) NOT NULL PRIMARY KEY,
-                    ip_address INET NOT NULL,
+                    ip_address VARCHAR(45) NOT NULL,
                     timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
                     data BYTEA DEFAULT '' NOT NULL
                 );
+                ALTER TABLE ci_sessions ALTER COLUMN ip_address TYPE VARCHAR(45);
                 CREATE INDEX IF NOT EXISTS ci_sessions_timestamp_idx ON ci_sessions (timestamp);
 
                 CREATE TABLE IF NOT EXISTS users (
