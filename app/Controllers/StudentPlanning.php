@@ -42,8 +42,7 @@ class StudentPlanning extends BaseController
             return redirect()->to('/');
         }
 
-        try {
-            $userModel = new UserModel();
+        $userModel = new UserModel();
         $userId = (int) $session->get('id_user');
         $data['user'] = $userModel->find($userId);
 
@@ -165,16 +164,6 @@ class StudentPlanning extends BaseController
         $data['upcomingDeadlines'] = array_slice($upcoming, 0, 6);
 
         return view('Pages/homepage', $data);
-        } catch (\Throwable $e) {
-            while (ob_get_level() > 0) {
-                ob_end_clean();
-            }
-            $summary = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
-            header('Content-Type: text/plain; charset=UTF-8', true, 500);
-            header('X-Debug-Err: ' . preg_replace('/[\r\n]+/', ' ', substr($summary, 0, 400)));
-            echo $summary . "\n\n" . $e->getTraceAsString();
-            exit;
-        }
     }
 
     public function getMatkulDetails($id_matkul)

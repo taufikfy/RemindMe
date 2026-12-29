@@ -21,6 +21,16 @@ foreach ($defaults as $key => $value) {
     }
 }
 
+// Vercel terminates TLS at the edge proxy and forwards HTTP to PHP; mark request HTTPS
+// so CodeIgniter 4's Request::isSecure() and secure cookies work cleanly.
+if (
+    (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+    || getenv('VERCEL')
+) {
+    $_SERVER['HTTPS'] = 'on';
+    $_SERVER['SERVER_PORT'] = 443;
+}
+
 // Create writable /tmp directories on Vercel's read-only filesystem
 foreach ([
     '/tmp/writable/cache',

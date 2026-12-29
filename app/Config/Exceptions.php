@@ -101,11 +101,6 @@ class Exceptions extends BaseConfig
      */
     public function handler(int $statusCode, Throwable $exception): ExceptionHandlerInterface
     {
-        if (! headers_sent()) {
-            $summary = get_class($exception) . ': ' . $exception->getMessage() . ' @ ' . basename($exception->getFile()) . ':' . $exception->getLine();
-            header('X-CI-Err: ' . preg_replace('/[\r\n]+/', ' ', substr($summary, 0, 500)));
-        }
-
         return new ExceptionHandler($this);
     }
 }
