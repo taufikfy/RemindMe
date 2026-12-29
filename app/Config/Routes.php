@@ -8,7 +8,6 @@ use CodeIgniter\Router\RouteCollection;
 
 //Auth
 $routes->get('/', 'StudentPlanning::login');
-$routes->get('/health-check', 'StudentPlanning::healthCheck');
 $routes->post('/auth/loginUser', 'StudentPlanning::loginUser');
 $routes->post('/auth/demoLogin', 'StudentPlanning::demoLogin');
 $routes->get('/auth/demo', 'StudentPlanning::demoLogin');
@@ -18,7 +17,6 @@ $routes->get('/logout', 'StudentPlanning::logout');
 
 //index
 $routes->get('StudentPlanning', 'StudentPlanning::index');
-$routes->get('StudentPlanning', 'StudentPlanning::pages');
 
 //profile
 $routes->get('StudentPlanning/profile', 'StudentPlanning::profile');
