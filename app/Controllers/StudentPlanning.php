@@ -217,6 +217,35 @@ class StudentPlanning extends BaseController
         return view('Pages/login');
     }
 
+    public function healthCheck()
+    {
+        $parsed = \App\Libraries\PostgresBootstrapper::parseUrl();
+        $info = [
+            'has_database_url' => $parsed !== null,
+            'schema'           => $parsed['schema'] ?? null,
+            'ext_pgsql'        => extension_loaded('pgsql'),
+            'ext_pdo_pgsql'    => extension_loaded('pdo_pgsql'),
+            'db_driver'        => config('Database')->default['DBDriver'] ?? null,
+            'session_driver'   => config('Session')->driver ?? null,
+            'bootstrap_error'  => null,
+            'ci_db_ok'         => false,
+            'ci_db_error'      => null,
+            'users_count'      => null,
+        ];
+
+        try {
+            $db = \Config\Database::connect();
+            $row = $db->query('SELECT COUNT(*) AS c FROM users')->getRowArray();
+            $info['ci_db_ok'] = true;
+            $info['users_count'] = (int) ($row['c'] ?? 0);
+        } catch (\Throwable $e) {
+            $msg = preg_replace('/password=\S+/i', 'password=***', $e->getMessage()) ?? $e->getMessage();
+            $info['ci_db_error'] = get_class($e) . ': ' . mb_substr($msg, 0, 220);
+        }
+
+        return $this->response->setJSON($info);
+    }
+
     public function loginUser()
     {
         $session = session();
