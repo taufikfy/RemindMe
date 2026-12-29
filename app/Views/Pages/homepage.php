@@ -18,18 +18,18 @@
 
     <!-- To-Do List MM -->
     <div class="todoListMMLink-content content hidden">
-        <?= $this->include('Pages/M&M/todoList/todoList') ?>
+        <?= $this->include('Pages/M&M/TodoList/todoList') ?>
     </div>
     <div class="inputTodoListMMLink-content content hidden">
-        <?= $this->include('Pages/M&M/todoList/inputTodoList') ?>
+        <?= $this->include('Pages/M&M/TodoList/inputTodoList') ?>
     </div>
 
     <!-- Jadwal Belajar -->
     <div class="belajarLink-content content hidden">
-        <?= $this->include('Pages/M&M/belajar/jadwalBelajar') ?>
+        <?= $this->include('Pages/M&M/Belajar/jadwalBelajar') ?>
     </div>
     <div class="inputBelajarLink-content content hidden">
-        <?= $this->include('Pages/M&M/belajar/inputJadwalBelajar') ?>
+        <?= $this->include('Pages/M&M/Belajar/inputJadwalBelajar') ?>
     </div>
 
     <!-- Mata Kuliah & Catatan & Materi -->
@@ -62,10 +62,10 @@
 
     <!-- Timeline Tugas -->
     <div class="timeLineLink-content content hidden">
-        <?= $this->include('Pages/M&M/timelineTugas/timelineTugas') ?>
+        <?= $this->include('Pages/M&M/timeLineTugas/timelineTugas') ?>
     </div>
     <div class="inputTimelineTugas-content content hidden">
-        <?= $this->include('Pages/M&M/timelineTugas/inputTimelineTugas') ?>
+        <?= $this->include('Pages/M&M/timeLineTugas/inputTimelineTugas') ?>
     </div>
 
     <!-- Jadwal Kuliah -->
