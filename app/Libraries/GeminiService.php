@@ -152,6 +152,14 @@ class GeminiService
         $lastError   = 'Gagal terhubung ke Gemini API.';
 
         foreach ($modelsToTry as $idx => $modelName) {
+            $requestPayload = $payload;
+            $requestPayload['generationConfig'] = $requestPayload['generationConfig'] ?? [];
+            if (str_starts_with($modelName, 'gemini-3')) {
+                $requestPayload['generationConfig']['thinkingConfig'] = ['thinkingLevel' => 'LOW'];
+            } elseif (str_starts_with($modelName, 'gemini-2.5')) {
+                $requestPayload['generationConfig']['thinkingConfig'] = ['thinkingBudget' => 0];
+            }
+
             $endpoint = sprintf(
                 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
                 rawurlencode($modelName)
@@ -169,9 +177,9 @@ class GeminiService
                     'x-goog-api-key: ' . $this->apiKey,
                     'Content-Type: application/json',
                 ],
-                CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_UNICODE),
-                CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT        => 35,
+                CURLOPT_POSTFIELDS     => json_encode($requestPayload, JSON_UNESCAPED_UNICODE),
+                CURLOPT_CONNECTTIMEOUT => 8,
+                CURLOPT_TIMEOUT        => 20,
                 CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
             ]);
 
