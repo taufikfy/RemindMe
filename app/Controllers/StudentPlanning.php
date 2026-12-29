@@ -42,7 +42,8 @@ class StudentPlanning extends BaseController
             return redirect()->to('/');
         }
 
-        $userModel = new UserModel();
+        try {
+            $userModel = new UserModel();
         $userId = (int) $session->get('id_user');
         $data['user'] = $userModel->find($userId);
 
@@ -164,6 +165,13 @@ class StudentPlanning extends BaseController
         $data['upcomingDeadlines'] = array_slice($upcoming, 0, 6);
 
         return view('Pages/homepage', $data);
+        } catch (\Throwable $e) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'error' => get_class($e),
+                'msg'   => $e->getMessage(),
+                'file'  => basename($e->getFile()) . ':' . $e->getLine(),
+            ]);
+        }
     }
 
     public function getMatkulDetails($id_matkul)
