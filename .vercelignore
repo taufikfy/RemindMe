@@ -1,0 +1,7 @@
+.git
+.env
+tests
+writable
+node_modules
+phpunit.xml.dist
+builds

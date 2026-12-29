@@ -260,6 +260,50 @@ class StudentPlanning extends BaseController
         return redirect()->to('/');
     }
 
+    public function demoLogin()
+    {
+        $session = session();
+        $userModel = new UserModel();
+        $demo = $userModel->where('email', 'demo@remindme.app')->first();
+
+        if (!$demo) {
+            \App\Libraries\PostgresBootstrapper::ensureReady(true);
+            $demo = $userModel->where('email', 'demo@remindme.app')->first();
+        }
+
+        if (!$demo) {
+            $id = $userModel->insert([
+                'nama'     => 'Taufik (Demo Student)',
+                'email'    => 'demo@remindme.app',
+                'username' => 'taufik_demo',
+                'password' => password_hash('demo123', PASSWORD_DEFAULT),
+                'semester' => '6',
+                'nim'      => '32602200001',
+                'prodi'    => 'Teknik Informatika',
+                'instansi' => 'UNISSULA Semarang',
+            ]);
+            $demo = $userModel->find($id);
+        }
+
+        if ($demo) {
+            $session->regenerate(true);
+            $session->set([
+                'id_user'   => $demo['id_user'],
+                'nama'      => $demo['nama'],
+                'email'     => $demo['email'],
+                'username'  => $demo['username'] ?? 'taufik_demo',
+                'semester'  => $demo['semester'] ?? '6',
+                'nim'       => $demo['nim'] ?? '',
+                'prodi'     => $demo['prodi'] ?? '',
+                'instansi'  => $demo['instansi'] ?? '',
+                'logged_in' => true,
+            ]);
+            return redirect()->to('/StudentPlanning')->with('toast_success', 'Masuk sebagai Akun Demo! Silakan coba semua fitur RemindMe & AI Assistant.');
+        }
+
+        return redirect()->to('/')->with('msg', 'Gagal menyiapkan akun demo. Silakan daftar akun baru.');
+    }
+
     public function logout()
     {
         $session = session();
@@ -364,8 +408,13 @@ class StudentPlanning extends BaseController
             @unlink(FCPATH . 'uploads/' . $oldPic);
         }
 
+        $uploadDir = FCPATH . 'uploads/';
+        if (!is_writable($uploadDir)) {
+            return redirect()->to('/StudentPlanning')->with('toast_error', 'Mode serverless cloud: upload foto profil dinonaktifkan pada disk read-only.');
+        }
+
         $newName = $file->getRandomName();
-        $file->move(FCPATH . 'uploads/', $newName);
+        $file->move($uploadDir, $newName);
         $userModel->update($userId, ['profile_picture' => $newName]);
 
         return redirect()->to('/StudentPlanning')->with('toast_success', 'Foto profil berhasil diperbarui.');

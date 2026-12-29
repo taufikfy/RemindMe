@@ -18,6 +18,24 @@ class App extends BaseConfig
      */
     public string $baseURL = 'http://localhost:8080/';
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        $appUrl = trim((string) (getenv('APP_BASE_URL') ?: ($_ENV['APP_BASE_URL'] ?? '')));
+        if ($appUrl !== '') {
+            $this->baseURL = rtrim($appUrl, '/') . '/';
+            return;
+        }
+
+        if (getenv('VERCEL') || isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
+            $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? getenv('VERCEL_URL') ?: '';
+            if (is_string($host) && trim($host) !== '') {
+                $this->baseURL = 'https://' . trim($host) . '/';
+            }
+        }
+    }
+
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
      * If you want to accept multiple Hostnames, set this.

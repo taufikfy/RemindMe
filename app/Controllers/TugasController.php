@@ -30,8 +30,10 @@ class TugasController extends BaseController
             if ($file->getSizeByUnit('mb') > 10) {
                 return redirect()->to('/StudentPlanning')->with('toast_error', 'Ukuran file tugas maksimal 10 MB.');
             }
-            $fileName = $file->getName();
-            $file->move('./assets/tugas', $fileName, true);
+            if (is_dir('./assets/tugas') && is_writable('./assets/tugas')) {
+                $fileName = $file->getName();
+                $file->move('./assets/tugas', $fileName, true);
+            }
         }
 
         $data = [
@@ -106,9 +108,11 @@ class TugasController extends BaseController
                 @unlink('./assets/tugas/' . $oldFile);
             }
 
-            $fileName = $file->getName();
-            $file->move('./assets/tugas', $fileName, true);
-            $data['file'] = $fileName;
+            if (is_dir('./assets/tugas') && is_writable('./assets/tugas')) {
+                $fileName = $file->getName();
+                $file->move('./assets/tugas', $fileName, true);
+                $data['file'] = $fileName;
+            }
         }
 
         $tugasModel->update($id, $data);

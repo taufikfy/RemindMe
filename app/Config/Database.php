@@ -196,6 +196,46 @@ class Database extends Config
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
+            return;
+        }
+
+        $pg = \App\Libraries\PostgresBootstrapper::parseUrl();
+        if ($pg !== null) {
+            $dsn = sprintf(
+                'host=%s port=%d dbname=%s user=%s password=%s sslmode=require connect_timeout=8',
+                $pg['host'],
+                $pg['port'],
+                $pg['dbname'],
+                $pg['user'],
+                $pg['pass']
+            );
+
+            $this->default = [
+                'DSN'          => $dsn,
+                'hostname'     => $pg['host'],
+                'username'     => $pg['user'],
+                'password'     => $pg['pass'],
+                'database'     => $pg['dbname'],
+                'schema'       => $pg['schema'],
+                'DBDriver'     => 'Postgre',
+                'DBPrefix'     => '',
+                'pConnect'     => false,
+                'DBDebug'      => ENVIRONMENT !== 'production',
+                'charset'      => 'utf8',
+                'DBCollat'     => '',
+                'swapPre'      => '',
+                'encrypt'      => true,
+                'compress'     => false,
+                'strictOn'     => false,
+                'failover'     => [],
+                'port'         => $pg['port'],
+                'numberNative' => false,
+                'dateFormat'   => [
+                    'date'     => 'Y-m-d',
+                    'datetime' => 'Y-m-d H:i:s',
+                    'time'     => 'H:i:s',
+                ],
+            ];
         }
     }
 }

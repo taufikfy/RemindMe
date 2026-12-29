@@ -103,6 +103,13 @@
                         </button>
                     </form>
 
+                    <form action="/auth/demoLogin" method="post" class="mt-2">
+                        <button type="submit" class="btn btn-outline-success w-100 py-2 fw-semibold rounded-3 d-flex align-items-center justify-content-center gap-2" style="font-size: 0.9rem;">
+                            <i class="bi bi-stars"></i>
+                            <span>Coba Akun Demo (1 Klik — Tanpa Daftar)</span>
+                        </button>
+                    </form>
+
                     <div class="text-center mt-4 pt-3" style="border-top: 1px solid var(--rm-border); font-size: 0.9rem; color: var(--rm-text-secondary);">
                         Belum punya akun?
                         <a href="/register" class="fw-bold text-primary ms-1">Sign Up sekarang</a>

@@ -91,6 +91,10 @@ class DetailmatkulController extends BaseController
             return redirect()->to('/StudentPlanning')->with('toast_error', 'Ukuran file materi maksimal 10 MB.');
         }
 
+        if (!is_dir('./assets/materi') || !is_writable('./assets/materi')) {
+            return redirect()->to('/StudentPlanning')->with('toast_error', 'Mode serverless cloud: upload file PDF materi membutuhkan storage eksternal.');
+        }
+
         $fileName = $file->getName();
         $file->move('./assets/materi', $fileName, true);
 

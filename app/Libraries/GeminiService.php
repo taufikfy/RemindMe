@@ -6,14 +6,11 @@ use RuntimeException;
 
 class GeminiService
 {
-    private const INTERACTIONS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1/interactions';
-
     /** @var list<string> */
     private const FALLBACK_MODELS = [
-        'gemini-helium',
-        'gemini-3.5-flash-lite',
-        'gemini-4-hydrogen',
-        'gemini-3.1-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
     ];
 
     private string $apiKey;
@@ -22,7 +19,8 @@ class GeminiService
     public function __construct()
     {
         $this->apiKey = trim((string) (env('GEMINI_API_KEY') ?: getenv('GEMINI_API_KEY') ?: ''));
-        $this->model  = trim((string) (env('GEMINI_MODEL') ?: getenv('GEMINI_MODEL') ?: 'gemini-helium'));
+        $envModel     = trim((string) (env('GEMINI_MODEL') ?: getenv('GEMINI_MODEL') ?: ''));
+        $this->model  = $envModel !== '' ? $envModel : 'gemini-2.5-flash';
     }
 
     public function isConfigured(): bool
@@ -31,32 +29,37 @@ class GeminiService
     }
 
     /**
-     * Call Gemini Interactions API and return plain text output.
+     * Call Gemini generateContent API and return plain text output.
      *
      * @param string|array<int, array<string, mixed>> $input
      */
     public function generateText(string|array $input, ?string $systemInstruction = null, float $temperature = 0.4): string
     {
         $payload = [
-            'model'             => $this->model,
-            'input'             => $input,
-            'store'             => false,
-            'generation_config' => [
-                'temperature'    => $temperature,
-                'thinking_level' => 'low',
+            'contents' => [
+                [
+                    'role'  => 'user',
+                    'parts' => $this->normalizeParts($input),
+                ],
+            ],
+            'generationConfig' => [
+                'temperature' => $temperature,
             ],
         ];
 
         if ($systemInstruction !== null && $systemInstruction !== '') {
-            $payload['system_instruction'] = $systemInstruction;
+            $payload['systemInstruction'] = [
+                'parts' => [['text' => $systemInstruction]],
+            ];
         }
 
-        $body = $this->postInteraction($payload);
+        $body = $this->postGenerateContent($payload);
+
         return $this->extractOutputText($body);
     }
 
     /**
-     * Call Gemini Interactions API with structured JSON schema output and return decoded associative array.
+     * Call Gemini generateContent API with structured JSON schema output.
      *
      * @param string|array<int, array<string, mixed>> $input
      * @param array<string, mixed>                    $schema
@@ -65,26 +68,26 @@ class GeminiService
      */
     public function generateJson(string|array $input, array $schema, ?string $systemInstruction = null, float $temperature = 0.2): array
     {
+        $schemaHint = "\n\nRespond ONLY with valid JSON matching this schema:\n" . json_encode($schema, JSON_UNESCAPED_UNICODE);
+        $fullSystem = trim((string) $systemInstruction) . $schemaHint;
+
         $payload = [
-            'model'             => $this->model,
-            'input'             => $input,
-            'store'             => false,
-            'generation_config' => [
-                'temperature'    => $temperature,
-                'thinking_level' => 'low',
+            'contents' => [
+                [
+                    'role'  => 'user',
+                    'parts' => $this->normalizeParts($input),
+                ],
             ],
-            'response_format'   => [
-                'type'      => 'text',
-                'mime_type' => 'application/json',
-                'schema'    => $schema,
+            'systemInstruction' => [
+                'parts' => [['text' => $fullSystem]],
+            ],
+            'generationConfig' => [
+                'temperature'      => $temperature,
+                'responseMimeType' => 'application/json',
             ],
         ];
 
-        if ($systemInstruction !== null && $systemInstruction !== '') {
-            $payload['system_instruction'] = $systemInstruction;
-        }
-
-        $body = $this->postInteraction($payload);
+        $body    = $this->postGenerateContent($payload);
         $rawText = trim($this->extractOutputText($body));
 
         if (str_starts_with($rawText, '```')) {
@@ -92,7 +95,7 @@ class GeminiService
         }
 
         $decoded = json_decode($rawText, true);
-        if (!is_array($decoded)) {
+        if (! is_array($decoded)) {
             throw new RuntimeException('Respon AI tidak dapat diproses sebagai JSON yang valid.');
         }
 
@@ -100,29 +103,60 @@ class GeminiService
     }
 
     /**
+     * @param string|array<int, array<string, mixed>> $input
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function normalizeParts(string|array $input): array
+    {
+        if (is_string($input)) {
+            return [['text' => $input]];
+        }
+
+        $parts = [];
+        foreach ($input as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $type = (string) ($item['type'] ?? 'text');
+            if ($type === 'document' && ! empty($item['data'])) {
+                $parts[] = [
+                    'inlineData' => [
+                        'mimeType' => (string) ($item['mime_type'] ?? 'application/pdf'),
+                        'data'     => (string) $item['data'],
+                    ],
+                ];
+            } elseif (isset($item['text'])) {
+                $parts[] = ['text' => (string) $item['text']];
+            }
+        }
+
+        return $parts !== [] ? $parts : [['text' => '']];
+    }
+
+    /**
      * @param array<string, mixed> $payload
      *
      * @return array<string, mixed>
      */
-    private function postInteraction(array $payload): array
+    private function postGenerateContent(array $payload): array
     {
-        if (!$this->isConfigured()) {
-            throw new RuntimeException('GEMINI_API_KEY belum diatur di file .env. Tambahkan API key Gemini Anda lalu coba lagi.');
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('GEMINI_API_KEY belum diatur di Environment Variables. Tambahkan API key Gemini Anda lalu coba lagi.');
         }
 
-        @set_time_limit(90);
+        @set_time_limit(60);
 
         $modelsToTry = array_values(array_unique(array_merge([$this->model], self::FALLBACK_MODELS)));
-        $lastError = 'Gagal terhubung ke Gemini API.';
+        $lastError   = 'Gagal terhubung ke Gemini API.';
 
         foreach ($modelsToTry as $idx => $modelName) {
-            $payload['model'] = $modelName;
-            // Some lightweight models may not support thinking_level; omit on fallback lite models
-            if (str_contains($modelName, 'flash-lite') && isset($payload['generation_config']['thinking_level'])) {
-                unset($payload['generation_config']['thinking_level']);
-            }
+            $endpoint = sprintf(
+                'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
+                rawurlencode($modelName)
+            );
 
-            $ch = curl_init(self::INTERACTIONS_ENDPOINT);
+            $ch = curl_init($endpoint);
             if ($ch === false) {
                 throw new RuntimeException('Gagal menginisialisasi koneksi cURL ke Gemini API.');
             }
@@ -136,7 +170,7 @@ class GeminiService
                 ],
                 CURLOPT_POSTFIELDS     => json_encode($payload, JSON_UNESCAPED_UNICODE),
                 CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT        => 45,
+                CURLOPT_TIMEOUT        => 35,
                 CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
             ]);
 
@@ -147,7 +181,7 @@ class GeminiService
             if ($raw === false || $err !== '') {
                 $lastError = 'Koneksi ke Gemini API gagal: ' . $err;
                 if ($idx < count($modelsToTry) - 1) {
-                    usleep(400000);
+                    usleep(300000);
                     continue;
                 }
                 throw new RuntimeException($lastError);
@@ -159,17 +193,17 @@ class GeminiService
                 return $data;
             }
 
-            $apiMsg = $data['error']['message'] ?? ('HTTP ' . $status . ' dari Gemini API.');
+            $apiMsg    = $data['error']['message'] ?? ('HTTP ' . $status . ' dari Gemini API.');
             $lastError = 'Gemini API error: ' . $apiMsg;
 
-            // Retry with next fallback model on transient overload / rate limit / model unavailable
-            $isTransient = in_array($status, [429, 500, 502, 503, 504], true)
+            $isRetryable = in_array($status, [404, 429, 500, 502, 503, 504], true)
+                || stripos($apiMsg, 'not found') !== false
                 || stripos($apiMsg, 'high demand') !== false
                 || stripos($apiMsg, 'overloaded') !== false
                 || stripos($apiMsg, 'unavailable') !== false;
 
-            if ($isTransient && $idx < count($modelsToTry) - 1) {
-                usleep(500000);
+            if ($isRetryable && $idx < count($modelsToTry) - 1) {
+                usleep(350000);
                 continue;
             }
 
@@ -180,30 +214,16 @@ class GeminiService
     }
 
     /**
-     * Extract text output from Interactions API response steps (or outputs fallback).
-     *
      * @param array<string, mixed> $body
      */
     private function extractOutputText(array $body): string
     {
         $parts = [];
-
-        if (!empty($body['steps']) && is_array($body['steps'])) {
-            foreach ($body['steps'] as $step) {
-                if (($step['type'] ?? '') === 'model_output' && !empty($step['content']) && is_array($step['content'])) {
-                    foreach ($step['content'] as $item) {
-                        if (($item['type'] ?? '') === 'text' && isset($item['text'])) {
-                            $parts[] = (string) $item['text'];
-                        }
-                    }
-                }
-            }
-        }
-
-        if (empty($parts) && !empty($body['outputs']) && is_array($body['outputs'])) {
-            foreach ($body['outputs'] as $item) {
-                if (($item['type'] ?? '') === 'text' && isset($item['text'])) {
-                    $parts[] = (string) $item['text'];
+        $candidateParts = $body['candidates'][0]['content']['parts'] ?? [];
+        if (is_array($candidateParts)) {
+            foreach ($candidateParts as $part) {
+                if (isset($part['text'])) {
+                    $parts[] = (string) $part['text'];
                 }
             }
         }

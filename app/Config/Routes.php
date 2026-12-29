@@ -9,6 +9,8 @@ use CodeIgniter\Router\RouteCollection;
 //Auth
 $routes->get('/', 'StudentPlanning::login');
 $routes->post('/auth/loginUser', 'StudentPlanning::loginUser');
+$routes->post('/auth/demoLogin', 'StudentPlanning::demoLogin');
+$routes->get('/auth/demo', 'StudentPlanning::demoLogin');
 $routes->get('/register', 'StudentPlanning::register');
 $routes->post('/auth/registerUser', 'StudentPlanning::registerUser');
 $routes->get('/logout', 'StudentPlanning::logout');

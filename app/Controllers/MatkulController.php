@@ -28,8 +28,10 @@ class MatkulController extends BaseController
             if ($gambar->getSizeByUnit('mb') > 2) {
                 return redirect()->to('/StudentPlanning')->with('toast_error', 'Ukuran gambar sampul maksimal 2 MB.');
             }
-            $gambarName = $gambar->getRandomName();
-            $gambar->move(ROOTPATH . 'public/uploads', $gambarName);
+            if (is_writable(ROOTPATH . 'public/uploads')) {
+                $gambarName = $gambar->getRandomName();
+                $gambar->move(ROOTPATH . 'public/uploads', $gambarName);
+            }
         }
 
         $matkulModel->insert([
