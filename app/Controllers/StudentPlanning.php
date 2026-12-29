@@ -166,11 +166,14 @@ class StudentPlanning extends BaseController
 
         return view('Pages/homepage', $data);
         } catch (\Throwable $e) {
-            return $this->response->setStatusCode(500)->setJSON([
-                'error' => get_class($e),
-                'msg'   => $e->getMessage(),
-                'file'  => basename($e->getFile()) . ':' . $e->getLine(),
-            ]);
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            $summary = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            header('Content-Type: text/plain; charset=UTF-8', true, 500);
+            header('X-Debug-Err: ' . preg_replace('/[\r\n]+/', ' ', substr($summary, 0, 400)));
+            echo $summary . "\n\n" . $e->getTraceAsString();
+            exit;
         }
     }
 
