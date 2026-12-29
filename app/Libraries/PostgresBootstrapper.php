@@ -15,7 +15,7 @@ use Throwable;
  */
 class PostgresBootstrapper
 {
-    private const MARKER_VERSION = 'v2';
+    private const MARKER_VERSION = 'v3';
 
     public static function databaseUrl(): string
     {
@@ -90,14 +90,12 @@ class PostgresBootstrapper
             $pdo->exec("SET search_path TO \"{$schema}\"");
 
             $pdo->exec("
-                CREATE TABLE IF NOT EXISTS ci_sessions (
+                CREATE TABLE IF NOT EXISTS rm_sessions (
                     id VARCHAR(128) NOT NULL PRIMARY KEY,
-                    ip_address VARCHAR(45) NOT NULL,
-                    timestamp TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-                    data BYTEA DEFAULT '' NOT NULL
+                    data TEXT NOT NULL DEFAULT '',
+                    expires_at BIGINT NOT NULL DEFAULT 0
                 );
-                ALTER TABLE ci_sessions ALTER COLUMN ip_address TYPE VARCHAR(45);
-                CREATE INDEX IF NOT EXISTS ci_sessions_timestamp_idx ON ci_sessions (timestamp);
+                CREATE INDEX IF NOT EXISTS rm_sessions_expires_idx ON rm_sessions (expires_at);
 
                 CREATE TABLE IF NOT EXISTS users (
                     id_user SERIAL PRIMARY KEY,

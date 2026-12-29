@@ -2,9 +2,9 @@
 
 namespace Config;
 
+use App\Libraries\NeonSessionHandler;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Session\Handlers\BaseHandler;
-use CodeIgniter\Session\Handlers\Database\PostgreHandler;
 use CodeIgniter\Session\Handlers\FileHandler;
 
 class Session extends BaseConfig
@@ -25,8 +25,8 @@ class Session extends BaseConfig
             (getenv('VERCEL') || isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL']))
             && \App\Libraries\PostgresBootstrapper::parseUrl() !== null
         ) {
-            $this->driver = PostgreHandler::class;
-            $this->savePath = 'ci_sessions';
+            $this->driver = NeonSessionHandler::class;
+            $this->savePath = 'rm_sessions';
         }
     }
 
