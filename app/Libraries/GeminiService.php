@@ -8,9 +8,10 @@ class GeminiService
 {
     /** @var list<string> */
     private const FALLBACK_MODELS = [
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
         'gemini-2.5-flash',
         'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
     ];
 
     private string $apiKey;
@@ -20,7 +21,7 @@ class GeminiService
     {
         $this->apiKey = trim((string) (env('GEMINI_API_KEY') ?: getenv('GEMINI_API_KEY') ?: ''));
         $envModel     = trim((string) (env('GEMINI_MODEL') ?: getenv('GEMINI_MODEL') ?: ''));
-        $this->model  = $envModel !== '' ? $envModel : 'gemini-2.5-flash';
+        $this->model  = $envModel !== '' ? $envModel : 'gemini-3.8-flash';
     }
 
     public function isConfigured(): bool
@@ -196,8 +197,9 @@ class GeminiService
             $apiMsg    = $data['error']['message'] ?? ('HTTP ' . $status . ' dari Gemini API.');
             $lastError = 'Gemini API error: ' . $apiMsg;
 
-            $isRetryable = in_array($status, [404, 429, 500, 502, 503, 504], true)
+            $isRetryable = in_array($status, [400, 404, 429, 500, 502, 503, 504], true)
                 || stripos($apiMsg, 'not found') !== false
+                || stripos($apiMsg, 'no longer available') !== false
                 || stripos($apiMsg, 'high demand') !== false
                 || stripos($apiMsg, 'overloaded') !== false
                 || stripos($apiMsg, 'unavailable') !== false;
