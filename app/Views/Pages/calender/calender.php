@@ -11,16 +11,16 @@
         <div class="rm-card h-100">
             <div class="rm-card-body">
                 <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button" id="prevMonth" class="btn-rm-icon" aria-label="Bulan sebelumnya">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <button type="button" id="prevMonth" class="btn-rm-icon flex-shrink-0" aria-label="Bulan sebelumnya">
                             <i class="bi bi-chevron-left"></i>
                         </button>
-                        <button type="button" id="nextMonth" class="btn-rm-icon" aria-label="Bulan berikutnya">
+                        <button type="button" id="nextMonth" class="btn-rm-icon flex-shrink-0" aria-label="Bulan berikutnya">
                             <i class="bi bi-chevron-right"></i>
                         </button>
-                        <h4 id="monthYear" class="fw-bold mb-0 ms-2" style="font-size: 1.15rem;"></h4>
+                        <h4 id="monthYear" class="fw-bold mb-0 ms-1 text-truncate" style="font-size: 1.08rem;"></h4>
                     </div>
-                    <button type="button" id="todayMonth" class="btn-rm-outline py-1 px-3" style="font-size: 0.82rem;">
+                    <button type="button" id="todayMonth" class="btn-rm-outline py-1 px-3 flex-shrink-0 text-nowrap" style="font-size: 0.82rem;">
                         Hari Ini
                     </button>
                 </div>

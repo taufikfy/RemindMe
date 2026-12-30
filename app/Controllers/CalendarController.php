@@ -15,12 +15,18 @@ class CalendarController extends BaseController
 
         $year = (int) $this->request->getGet('year');
         $month = (int) $this->request->getGet('month') + 1;
-        $prefix = sprintf('%04d-%02d-', $year, $month);
+        if ($year < 1970 || $year > 2100 || $month < 1 || $month > 12) {
+            return $this->response->setJSON([]);
+        }
+
+        $startDate = sprintf('%04d-%02d-01', $year, $month);
+        $endDate = date('Y-m-t', strtotime($startDate));
 
         $kalenderModel = new KalenderModel();
         $userId = (int) $session->get('id_user');
         $notes = $kalenderModel->where('id_user', $userId)
-                               ->like('tanggal', $prefix, 'after')
+                               ->where('tanggal >=', $startDate)
+                               ->where('tanggal <=', $endDate)
                                ->findAll();
 
         $notesArray = [];

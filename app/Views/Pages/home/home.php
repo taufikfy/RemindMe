@@ -20,7 +20,7 @@
 <!-- AI Natural Language Quick-Add -->
 <div class="rm-ai-quickbar">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
             <span class="rm-badge rm-badge-green"><i class="bi bi-stars"></i> Gemini AI Quick-Add</span>
             <span class="small fw-semibold" style="color: var(--rm-text-secondary);">Tambah tugas, meeting, belajar, to-do, atau catatan kalender dari 1 kalimat</span>
         </div>

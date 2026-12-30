@@ -728,6 +728,10 @@ a:hover {
     border-left-color: var(--rm-secondary);
 }
 
+.min-w-0 {
+    min-width: 0;
+}
+
 .rm-deadline-item {
     display: flex;
     align-items: center;
@@ -739,6 +743,13 @@ a:hover {
     background: var(--rm-surface);
     transition: var(--rm-transition);
     cursor: pointer;
+    overflow: hidden;
+}
+
+.rm-deadline-item > .min-w-0 {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .rm-deadline-item:hover {
@@ -964,6 +975,8 @@ a:hover {
     font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.01em;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .rm-badge-green  { background: var(--rm-primary-soft); color: var(--rm-primary); }
@@ -1385,6 +1398,8 @@ body {
     .rm-page-heading { font-size: 1.15rem; }
     .rm-calendar-grid { gap: 4px; }
     .rm-calendar-grid .day { min-height: 36px; font-size: 0.78rem; border-radius: 8px; }
+    #monthYear { font-size: 0.96rem !important; }
+    #todayMonth { padding: 0.3rem 0.65rem !important; font-size: 0.76rem !important; }
     /* Prevent iOS Safari auto-zoom on form inputs */
     .rm-input,
     .form-control,
